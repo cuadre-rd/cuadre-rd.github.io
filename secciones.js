@@ -206,8 +206,11 @@ window.Secciones = function (W) {
     return `<section class="tarjeta alcanza ${a.nivel}"><h2>🧾 ${d.ajustes.hogar && d.ajustes.hogar.activo ? T.alcTHogar : T.alcT}</h2><ul class="cuenta-mes">
       ${fila('💼 ' + T.alcCobras, a.ingreso, '')}${a.fijos ? fila('🏠 ' + T.fijos, a.fijos, '− ') : ''}${a.cuotas ? fila('🏦 ' + T.alcCuotas, a.cuotas, '− ') : ''}${a.tarjetas ? fila('💳 ' + T.alcTarjetas, a.tarjetas, '− ') : ''}
       <li class="total"><span>${a.queda >= 0 ? T.alcQueda : T.alcFalta}</span><b>${din(Math.abs(a.queda))}</b></li></ul>
+      ${a.nivel === 'rojo' ? `<p class="resumen-alc">${T.alcResumenRojo(din(Math.abs(a.queda)))}</p>` : ''}
       <p class="nota">${a.nivel === 'verde' ? T.alcVerde(din(Math.round(a.queda * 0.3))) : a.nivel === 'amarillo' ? T.alcAmarillo : T.alcRojo}</p>
       ${vPaso(d)}
+      ${a.nivel === 'rojo' && CS.planRescate(d, L.hoy()).length ? `<div class="paso"><b>${T.rescateT}</b><ol class="consejos">${CS.planRescate(d, L.hoy()).map(x => `<li>${x.tipo === 'minimos' ? T.rescMinimos(din(x.monto)) : x.tipo === 'recortar' ? T.rescRecortar(esc(catNombre(x.id)), din(x.ahorro)) : T.rescTasa(esc(x.nombre), x.tasa)}</li>`).join('')}</ol></div>` : ''}
+      ${(() => { const neg = d.cuentas.filter(c => !c.borrado && c.tipo === 'diaria' && L.saldoCuenta(d, c.id) < 0).map(c => c.nombre); return neg.length ? `<p class="nota aviso-rojo">${T.avisoNegativo(esc(neg.join(', ')))}</p>` : ''; })()}
       ${a.nivel !== 'verde' && CS.deudas(d).length ? `<button class="pildora oscura ancho" data-accion="plan-sub" data-sub="deudas">🎯 ${T.verPlanDeudas}</button>` : ''}</section>`;
   }
   // v32: un solo paso concreto, según la realidad del mes.

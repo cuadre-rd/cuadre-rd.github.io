@@ -119,7 +119,8 @@
     const basicosReales = Object.keys(NECESIDADES).reduce((s, k) => s + (gastos[k] || 0), 0);
     const basicos = Math.max(basicosReales, basicosSugeridos || 0);
     const meses = (d.nominas || []).some(n => !n.borrado) ? 3 : 6;
-    const meta = basicos * meses, tienes = Math.max(0, r.porTipo.ahorro + r.porTipo.diaria);
+    // v33: lo positivo de ahorro y cuentas diarias; una cuenta en negativo no anula el ahorro
+    const meta = basicos * meses, tienes = vivas(d.cuentas).filter(c => c.tipo === 'ahorro' || c.tipo === 'diaria').reduce((s, c) => s + Math.max(0, aP(d, L.saldoCuenta(d, c.id), c.moneda)), 0);
     return { meses, meta, tienes, falta: Math.max(0, meta - tienes), pct: meta ? Math.min(1, tienes / meta) : 0, basicos };
   }
 
@@ -241,7 +242,7 @@
     for (const c of vivas(d.cuentas).filter(c => c.tipo === 'credito' && !c.castigado)) {
       const saldo = aP(d, -L.saldoCuenta(d, c.id), c.moneda); if (saldo <= 0) continue;
       const tasa = c.tasa > 0 ? c.tasa : 60;
-      out.push({ id: c.id, nombre: c.banco || c.nombre, tipo: 'tarjeta', saldo, tasaAnual: tasa, supuesta: !(c.tasa > 0), tasaMes: tasa / 1200, minimo: Math.min(saldo, Math.max(Math.round(saldo * 0.05), piso)) });
+      out.push({ id: c.id, nombre: c.banco ? `${c.nombre} (${c.banco})` : c.nombre, tipo: 'tarjeta', saldo, tasaAnual: tasa, supuesta: !(c.tasa > 0), tasaMes: tasa / 1200, minimo: Math.min(saldo, Math.max(Math.round(saldo * 0.05), piso)) });
     }
     for (const c of vivas(d.cuentas).filter(c => c.tipo === 'deuda' && !c.castigado)) {
       const saldo = aP(d, -L.saldoCuenta(d, c.id), c.moneda); if (saldo <= 0) continue;
@@ -280,9 +281,18 @@
       return s + Math.round(aP(d, f.monto || 0, c ? c.moneda : d.ajustes.monedaPrincipal) * L.vecesAlMes(f.rec));
     }, 0);
     const ds = deudas(d), cuotas = ds.filter(x => x.tipo === 'prestamo').reduce((s, x) => s + x.minimo, 0);
-    const tarjetas = ds.filter(x => x.tipo === 'tarjeta').reduce((s, x) => s + x.saldo, 0);
+    const tarjetas = ds.filter(x => x.tipo === 'tarjeta').reduce((s, x) => s + x.minimo, 0); // v33: pago mínimo del mes, no toda la deuda
     const queda = ing - fijos - cuotas - tarjetas;
     return { ingreso: ing, fijos, cuotas, tarjetas, queda, nivel: !ing ? null : queda < 0 ? 'rojo' : queda < ing * 0.2 ? 'amarillo' : 'verde' };
+  }
+  // v33: plan de tres pasos cuando no alcanza: pagar mínimos, recortar lo que más pasa y pedir menos tasa.
+  function planRescate(d, h) {
+    const a = alcanza(d, h); if (!a.ingreso || a.queda >= 0) return [];
+    const tj = deudas(d).filter(x => x.tipo === 'tarjeta'), pasos = [];
+    if (tj.length) pasos.push({ tipo: 'minimos', monto: a.tarjetas });
+    const r = recortes(d, h).cats[0]; if (r) pasos.push({ tipo: 'recortar', id: r.id, ahorro: r.ahorro });
+    const alta = tj.slice().sort((x, y) => y.tasaAnual - x.tasaAnual)[0]; if (alta) pasos.push({ tipo: 'tasa', nombre: alta.nombre, tasa: alta.tasaAnual });
+    return pasos;
   }
   // Dónde recortar: categorías que pasan lo sugerido por Mi plan (las 3 más grandes) y pagos fijos que son gustos.
   function recortes(d, h) {
@@ -324,7 +334,7 @@
     return { yo, pareja, total, pctYo, pctPareja: 1 - pctYo, fijos, aporteYo: Math.round(fijos * pctYo), aportePareja: fijos - Math.round(fijos * pctYo), mitad,
       mes, porFijo, compYo, compPareja, gastoHogar, pusoYo, pusoPareja, tocaYo, tocaPareja: gastoHogar - tocaYo, saldado, balance, gastos: comp };
   }
-  const api = { hogar, compraHoy, rankingTarjetas, deudas, planDeudas, objetivoDeudas, alcanza, recortes, siguientePaso, grupoDe, PERIODOS, saludPeriodo, REGLAS, NECESIDADES, DESEOS, CIUDADES, VIVIENDA, ingresoMensual, gastoPromedio, costoVida, recomendarRegla, plan, fondoEmergencia, proyeccionAhorro, LOGROS, logros };
+  const api = { planRescate, hogar, compraHoy, rankingTarjetas, deudas, planDeudas, objetivoDeudas, alcanza, recortes, siguientePaso, grupoDe, PERIODOS, saludPeriodo, REGLAS, NECESIDADES, DESEOS, CIUDADES, VIVIENDA, ingresoMensual, gastoPromedio, costoVida, recomendarRegla, plan, fondoEmergencia, proyeccionAhorro, LOGROS, logros };
   g.Consejos = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
