@@ -95,6 +95,7 @@ window.T = {
   alcVerde: x => `🟢 Te alcanza y te sobra. Si ahorras al menos ${x} al mes, tu fondo crece rápido.`,
   alcAmarillo: '🟡 Te alcanza justo. Mira abajo dónde puedes recortar para respirar.',
   alcRojo: '🔴 Este mes no te alcanza para todo. Un plan de deudas y unos recortes te ayudan a salir.',
+  planAgregarT: '¿Qué quieres agregar a tu plan?', planAgregar: '＋ Agregar al plan',
   alcResumenRojo: x => `No te alcanza este mes: te faltan ${x}. Sigue los tres pasos de abajo.`,
   rescateT: '🪜 Tres pasos para salir del hoyo', rescMinimos: m => `Paga al menos el mínimo de tus tarjetas: ${m} este mes. Así no suben los intereses.`,
   rescRecortar: (c, x) => `Recorta «${c}» unos ${x} al mes.`, rescTasa: (n, t) => `Pide bajar la tasa de «${n}» (${t} % anual) o pásate a una tarjeta con menos interés.`,

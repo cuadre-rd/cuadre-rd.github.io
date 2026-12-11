@@ -76,6 +76,7 @@ window.Secciones = function (W) {
   const CS = window.Consejos;
   let aporteProy = null, tasaProy = 0, editandoPlan = false, reglaVer = null, mesPres = null; const abiertos = new Set(); // v29: regla en vista previa, mes del presupuesto y secciones abiertas
   const plegable = (id, titulo, cuerpo, extra) => `<details class="tarjeta plegable" data-pleg="${id}" ${id === 'proy' ? 'id="plan-proy"' : ''} ${abiertos.has(id) ? 'open' : ''}><summary><h2>${titulo}</h2>${extra || ''}</summary>${cuerpo}</details>`; // v25: con el plan aplicado, Mi plan se ve limpio hasta tocar «Editar mi plan»
+  const dinP = c => din(c, undefined, false, true); // v33b: Mi plan en pesos enteros
   function vPlan() {
     const d = D(), p = CS.plan(d, L.hoy()), P = W.P(), pres = d.ajustes.presupuestos || {};
     const ciudades = Object.keys(CS.CIUDADES[d.ajustes.pais] || {});
@@ -90,15 +91,13 @@ window.Secciones = function (W) {
     const lg = CS.logros(d, L.hoy());
     const listo = !!d.ajustes.planAplicado && !editandoPlan;
     const colorG = k => colores[k];
-    const cabeza = listo ? `<section class="tarjeta plan-listo"><h2>✅ ${T.planListoT}</h2><p class="nota">${T.planListoTxt(din(p.ingreso.monto), p.regla)}</p>
+    const cabeza = listo ? `<section class="tarjeta plan-listo"><h2>✅ ${T.planListoT}</h2><p class="nota">${T.planListoTxt(dinP(p.ingreso.monto), p.regla)}</p>
         <div class="barra-grupos" aria-hidden="true">${['necesidades', 'deseos', 'ahorro'].map(k => `<i style="flex:${p.porcentajes[k]};background:${colorG(k)}"></i>`).join('')}</div>
-        <div class="grupos">${['necesidades', 'deseos', 'ahorro'].map(k => `<div><small><i style="background:${colorG(k)}"></i>${T.grupos[k]} · ${p.porcentajes[k]} %</small><b>${din(p.grupos[k])}</b></div>`).join('')}</div>
+        <div class="grupos">${['necesidades', 'deseos', 'ahorro'].map(k => `<div><small><i style="background:${colorG(k)}"></i>${T.grupos[k]} · ${p.porcentajes[k]} %</small><b>${dinP(p.grupos[k])}</b></div>`).join('')}</div>
         <button class="pildora ancho" data-accion="plan-editar">✏️ ${T.editarPlan}</button></section>` : `
       <section class="tarjeta">${ubicacion(d, ciudades)}${campoIngreso(d, p)}</section>
-      <section class="tarjeta arma-plan"><h2>🧩 ${T.armaPlanT}</h2><p class="nota">${T.armaPlanTxt}</p><div class="arma-botones">
-        <button class="pildora" data-accion="nomina-nueva">💼 ${T.armaNomina}</button><button class="pildora" data-accion="fijo-nuevo">📌 ${T.armaFijo}</button>
-        <button class="pildora" data-accion="cat-nueva-plan">🏷️ ${T.armaCat}</button><button class="pildora" data-accion="nuevo-prestamo">🏦 ${T.armaDeuda}</button>
-        <button class="pildora" data-accion="meta-nueva">🎯 ${T.armaMeta}</button></div></section>
+      <section class="tarjeta arma-plan"><h2>🧩 ${T.armaPlanT}</h2><p class="nota">${T.armaPlanTxt}</p>
+        <button class="pildora oscura ancho" data-accion="plan-agregar">${T.planAgregar}</button></section>
       ${vivos('fijos').length ? '' : `<section class="tarjeta pide-fijos"><p>📌 ${T.pideFijos}</p><button class="pildora oscura ancho" data-accion="fijo-nuevo">➕ ${T.agregarFijo}</button></section>`}`;
     return `${cabeza}
       ${vAlcanza(d)}${vRecortes(d)}
@@ -106,11 +105,11 @@ window.Secciones = function (W) {
       <section class="tarjeta">
         <h2 id="mi-presupuesto">🎯 ${T.presupuestoPlanT}</h2><p class="nota">${T.presupuestoPlanTxt}</p>
         ${['necesidades', 'deseos'].map(gr => `<h3>${T.grupos[gr]}</h3><ul class="lista-plana plan-cats">${p.filas.filter(f => f.grupo === gr).map(f => `<li class="${f.estado}${listo ? '' : ' tocable'}" ${listo ? '' : `data-plan-fila="${esc(f.id)}"`}>
-          <span class="ico" style="--c:${cat(f.id).color}">${cat(f.id).icono}</span><span class="txt"><b>${esc(catNombre(f.id))}</b><small>${f.propio ? T.pagasReal(din(f.real)) : f.fijo ? T.pagoFijoReal(din(f.real)) : T.gastasPromedio + ' ' + din(f.real)}</small></span>
-          <span class="plan-monto"><b>${din(pres[f.id] || f.sugerido)}</b><small>${pres[f.id] ? T.tuLimite : T.sugeridoCorto}</small><small class="estado-${f.estado}">${estadoIco[f.estado]} ${T.estadoPlan[f.estado]}</small></span>
+          <span class="ico" style="--c:${cat(f.id).color}">${cat(f.id).icono}</span><span class="txt"><b>${esc(catNombre(f.id))}</b><small>${f.propio ? T.pagasReal(dinP(f.real)) : f.fijo ? T.pagoFijoReal(dinP(f.real)) : T.gastasPromedio + ' ' + dinP(f.real)}</small></span>
+          <span class="plan-monto"><b>${dinP(pres[f.id] || f.sugerido)}</b><small>${pres[f.id] ? T.tuLimite : T.sugeridoCorto}</small><small class="estado-${f.estado}">${estadoIco[f.estado]} ${T.estadoPlan[f.estado]}</small></span>
           <div class="plan-edit" hidden><label class="campo">${T.pagoMes} (${sim(W.P())})<input data-plan-limite="${esc(f.id)}" inputmode="decimal" autocomplete="off" value="${pres[f.id] ? aInput(pres[f.id]) : ''}" placeholder="${aInput(f.sugerido) || '0.00'}"></label>
             <small class="nota">${T.pagoMesTxt}</small><button type="button" class="enlace peligro" data-plan-nouso="${esc(f.id)}">🙈 ${T.noUsoCat}</button></div></li>`).join('')}</ul>`).join('')}
-        ${p.costo === 'alto' ? `<p class="nota">🏠 ${T.topeVivienda(din(p.topeVivienda), CS.VIVIENDA[p.costo])}</p>` : ''}
+        ${p.costo === 'alto' ? `<p class="nota">🏠 ${T.topeVivienda(dinP(p.topeVivienda), CS.VIVIENDA[p.costo])}</p>` : ''}
         ${listo ? `<p class="nota">✅ ${T.planListoPres}</p>` : `<p class="nota">✏️ ${T.planTocaCat}</p>
         <button class="pildora ancho" data-accion="cat-nueva-plan">➕ ${T.agregarCatPlan}</button>
         <button class="pildora oscura ancho" data-accion="plan-aplicar">${d.ajustes.planAplicado ? T.guardarPlan : T.usarComoPresupuesto}</button>
@@ -119,12 +118,12 @@ window.Secciones = function (W) {
       ${vPresMes(d, p, pres)}
       ${plegable('fondo', '🛟 ' + T.fondoTitulo, `
         <div class="salud-top">${W.G.anillo(p.fondo.pct, { tam: 92, grosor: 10, clase: p.fondo.pct >= 1 ? 'verde' : p.fondo.pct >= 0.5 ? 'amarillo' : 'rojo', centro: `<b>${Math.round(p.fondo.pct * 100)}%</b>` })}
-          <div><p class="grande">${din(p.fondo.tienes)} <small>/ ${din(p.fondo.meta)}</small></p><small>${T.fondoMeses(p.fondo.meses, din(p.fondo.basicos))}</small></div></div>
-        <p class="nota">${p.fondo.falta ? T.fondoFalta(din(p.fondo.falta), din(p.ahorro.fondo), p.fondo.mesesParaLlegar) : T.fondoListo}</p>
+          <div><p class="grande">${dinP(p.fondo.tienes)} <small>/ ${dinP(p.fondo.meta)}</small></p><small>${T.fondoMeses(p.fondo.meses, dinP(p.fondo.basicos))}</small></div></div>
+        <p class="nota">${p.fondo.falta ? T.fondoFalta(dinP(p.fondo.falta), dinP(p.ahorro.fondo), p.fondo.mesesParaLlegar) : T.fondoListo}</p>
         <h3>${T.repartoAhorro}</h3>
-        <div class="desglose">${Object.entries(p.ahorro).filter(([, v]) => v > 0).map(([k, v]) => `<div><small>${T.destinoAhorro[k]}</small><b>${din(v)}</b></div>`).join('')}</div>`, `<small class="pleg-res">${Math.round(p.fondo.pct * 100)}%</small>`)}
+        <div class="desglose">${Object.entries(p.ahorro).filter(([, v]) => v > 0).map(([k, v]) => `<div><small>${T.destinoAhorro[k]}</small><b>${dinP(v)}</b></div>`).join('')}</div>`, `<small class="pleg-res">${Math.round(p.fondo.pct * 100)}%</small>`)}
       ${plegable('proy', '📈 ' + T.siAhorras, `
-        <label class="deslizador"><span>${T.ahorroAlMes}: <b data-ap>${din(ap)}</b></span>
+        <label class="deslizador"><span>${T.ahorroAlMes}: <b data-ap>${dinP(ap)}</b></span>
           <input type="range" id="plan-aporte" min="0" max="${Math.max(100, Math.round(p.ingreso.monto / 100 / 2))}" step="100" value="${Math.round(ap / 100)}"></label>
         <div class="segmento chico" role="radiogroup" aria-label="${T.tasaAhorroProy}">${[0, 4, 8].map(t => `<label><input type="radio" name="plan-tasa" value="${t}" ${tasaProy === t ? 'checked' : ''}><span>${t ? t + ' %' : T.sinInteres}</span></label>`).join('')}</div>
         <div class="proy-anios" data-proy>${proyHtml(pr)}</div>
@@ -156,7 +155,7 @@ window.Secciones = function (W) {
           <b>${r}</b><small>${T.reglas[r]}</small>${r === d.ajustes.regla ? `<i>✓ ${T.aplicada}</i>` : r === p.sugerida ? `<i>${T.sugerida}</i>` : ''}</button>`).join('')}</div>
         <p class="nota">${T.reglaPorQue[p.sugerida]}</p>
         ${barra({ necesidades: pv[0], deseos: pv[1], ahorro: pv[2] })}
-        <div class="grupos">${G3.map((k, i) => `<div><small><i style="background:${colores[k]}"></i>${T.grupos[k]} · ${pv[i]} %</small><b>${din(Math.round(p.ingreso.monto * pv[i] / 100))}</b></div>`).join('')}</div>
+        <div class="grupos">${G3.map((k, i) => `<div><small><i style="background:${colores[k]}"></i>${T.grupos[k]} · ${pv[i]} %</small><b>${dinP(Math.round(p.ingreso.monto * pv[i] / 100))}</b></div>`).join('')}</div>
         ${rv === d.ajustes.regla ? `<p class="nota">✅ ${T.reglaYaAplicada(rv)}</p>` : `<button class="pildora oscura ancho" data-accion="plan-regla-aplicar" data-regla="${rv}">✅ ${T.aplicarRegla(rv)}</button><p class="nota">${T.aplicarReglaTxt}</p>`}
       </section>`;
   }
@@ -177,13 +176,13 @@ window.Secciones = function (W) {
       <ul class="lista-plana pm-cats">${lims.map(x => `<li><span class="ico" style="--c:${cat(x.id).color}">${cat(x.id).icono}</span><span class="txt"><b>${esc(catNombre(x.id))}</b></span>
         <input data-pm-lim="${esc(x.id)}" inputmode="decimal" autocomplete="off" aria-label="${esc(catNombre(x.id))}" value="${x.val ? aInput(x.val) : ''}" placeholder="${aInput(x.gen) || '0.00'}"></li>`).join('')}</ul></details>
       <h3>${T.extrasMes}</h3>
-      ${extras.length ? `<ul class="lista-plana pm-extras">${extras.map(e => `<li><span class="txt"><b>${esc(e.nombre)}</b></span><b>${din(e.monto)}</b><button type="button" class="enlace peligro" data-accion="pm-extra-borrar" data-id="${esc(e.id)}" aria-label="${T.borrar} ${esc(e.nombre)}">✕</button></li>`).join('')}</ul>` : `<p class="nota">${T.extrasMesTxt}</p>`}
+      ${extras.length ? `<ul class="lista-plana pm-extras">${extras.map(e => `<li><span class="txt"><b>${esc(e.nombre)}</b></span><b>${dinP(e.monto)}</b><button type="button" class="enlace peligro" data-accion="pm-extra-borrar" data-id="${esc(e.id)}" aria-label="${T.borrar} ${esc(e.nombre)}">✕</button></li>`).join('')}</ul>` : `<p class="nota">${T.extrasMesTxt}</p>`}
       <div class="dos"><label class="campo">${T.extraNombre}<input id="pm-extra-n" maxlength="40" autocomplete="off" placeholder="${T.extraEj}"></label>
         <label class="campo">${T.monto} (${sim(W.P())})<input id="pm-extra-m" inputmode="decimal" autocomplete="off" placeholder="0.00"></label></div>
       <button type="button" class="pildora ancho" data-accion="pm-extra">➕ ${T.agregarExtra}</button>
-      <ul class="cuenta-mes"><li><span>💼 ${T.alcCobras}</span><b>${din(ing)}</b></li><li><span>🎯 ${T.presupuesto}</span><b>− ${din(totLim)}</b></li>
-        ${totExt ? `<li><span>🎉 ${T.extrasMes}</span><b>− ${din(totExt)}</b></li>` : ''}${cuotas ? `<li><span>🏦 ${T.alcCuotas}</span><b>− ${din(cuotas)}</b></li>` : ''}
-        <li class="total ${queda < 0 ? 'mal' : ''}"><span>${queda >= 0 ? T.alcQueda : T.alcFalta}</span><b>${din(Math.abs(queda))}</b></li></ul>
+      <ul class="cuenta-mes"><li><span>💼 ${T.alcCobras}</span><b>${dinP(ing)}</b></li><li><span>🎯 ${T.presupuesto}</span><b>− ${dinP(totLim)}</b></li>
+        ${totExt ? `<li><span>🎉 ${T.extrasMes}</span><b>− ${dinP(totExt)}</b></li>` : ''}${cuotas ? `<li><span>🏦 ${T.alcCuotas}</span><b>− ${dinP(cuotas)}</b></li>` : ''}
+        <li class="total ${queda < 0 ? 'mal' : ''}"><span>${queda >= 0 ? T.alcQueda : T.alcFalta}</span><b>${dinP(Math.abs(queda))}</b></li></ul>
       <p class="nota">${queda >= 0 ? T.pmBien(corto(m)) : T.pmMal(corto(m))}</p>
       ${todos[m] ? `<button type="button" class="enlace peligro" data-accion="pm-borrar">🗑️ ${T.pmBorrar(corto(m))}</button>` : ''}
     </section>`;
@@ -202,21 +201,21 @@ window.Secciones = function (W) {
   const mesLargo = m => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1).toLocaleDateString('es-DO', { month: 'long', year: 'numeric' });
   function vAlcanza(d) {
     const a = CS.alcanza(d, L.hoy()); if (!a.ingreso) return '';
-    const fila = (t, v, signo) => `<li><span>${t}</span><b>${signo}${din(v)}</b></li>`;
+    const fila = (t, v, signo) => `<li><span>${t}</span><b>${signo}${dinP(v)}</b></li>`;
     return `<section class="tarjeta alcanza ${a.nivel}"><h2>🧾 ${d.ajustes.hogar && d.ajustes.hogar.activo ? T.alcTHogar : T.alcT}</h2><ul class="cuenta-mes">
       ${fila('💼 ' + T.alcCobras, a.ingreso, '')}${a.fijos ? fila('🏠 ' + T.fijos, a.fijos, '− ') : ''}${a.cuotas ? fila('🏦 ' + T.alcCuotas, a.cuotas, '− ') : ''}${a.tarjetas ? fila('💳 ' + T.alcTarjetas, a.tarjetas, '− ') : ''}
-      <li class="total"><span>${a.queda >= 0 ? T.alcQueda : T.alcFalta}</span><b>${din(Math.abs(a.queda))}</b></li></ul>
-      ${a.nivel === 'rojo' ? `<p class="resumen-alc">${T.alcResumenRojo(din(Math.abs(a.queda)))}</p>` : ''}
-      <p class="nota">${a.nivel === 'verde' ? T.alcVerde(din(Math.round(a.queda * 0.3))) : a.nivel === 'amarillo' ? T.alcAmarillo : T.alcRojo}</p>
+      <li class="total"><span>${a.queda >= 0 ? T.alcQueda : T.alcFalta}</span><b>${dinP(Math.abs(a.queda))}</b></li></ul>
+      ${a.nivel === 'rojo' ? `<p class="resumen-alc">${T.alcResumenRojo(dinP(Math.abs(a.queda)))}</p>` : ''}
+      <p class="nota">${a.nivel === 'verde' ? T.alcVerde(dinP(Math.round(a.queda * 0.3))) : a.nivel === 'amarillo' ? T.alcAmarillo : T.alcRojo}</p>
       ${vPaso(d)}
-      ${a.nivel === 'rojo' && CS.planRescate(d, L.hoy()).length ? `<div class="paso"><b>${T.rescateT}</b><ol class="consejos">${CS.planRescate(d, L.hoy()).map(x => `<li>${x.tipo === 'minimos' ? T.rescMinimos(din(x.monto)) : x.tipo === 'recortar' ? T.rescRecortar(esc(catNombre(x.id)), din(x.ahorro)) : T.rescTasa(esc(x.nombre), x.tasa)}</li>`).join('')}</ol></div>` : ''}
+      ${a.nivel === 'rojo' && CS.planRescate(d, L.hoy()).length ? `<div class="paso"><b>${T.rescateT}</b><ol class="consejos">${CS.planRescate(d, L.hoy()).map(x => `<li>${x.tipo === 'minimos' ? T.rescMinimos(dinP(x.monto)) : x.tipo === 'recortar' ? T.rescRecortar(esc(catNombre(x.id)), dinP(x.ahorro)) : T.rescTasa(esc(x.nombre), x.tasa)}</li>`).join('')}</ol></div>` : ''}
       ${(() => { const neg = d.cuentas.filter(c => !c.borrado && c.tipo === 'diaria' && L.saldoCuenta(d, c.id) < 0).map(c => c.nombre); return neg.length ? `<p class="nota aviso-rojo">${T.avisoNegativo(esc(neg.join(', ')))}</p>` : ''; })()}
       ${a.nivel !== 'verde' && CS.deudas(d).length ? `<button class="pildora oscura ancho" data-accion="plan-sub" data-sub="deudas">🎯 ${T.verPlanDeudas}</button>` : ''}</section>`;
   }
   // v32: un solo paso concreto, según la realidad del mes.
   function vPaso(d) {
     const s = CS.siguientePaso(d, L.hoy()); if (!s) return '';
-    const txt = s.tipo === 'recortar' ? T.pasoRecortar(esc(catNombre(s.id)), din(s.ahorro)) : s.tipo === 'deuda' ? T.pasoDeuda(esc(s.nombre), din(s.mensual), s.meses) : s.tipo === 'ahorrar' ? T.pasoAhorrar(din(s.monto)) : T.pasoRevisar;
+    const txt = s.tipo === 'recortar' ? T.pasoRecortar(esc(catNombre(s.id)), dinP(s.ahorro)) : s.tipo === 'deuda' ? T.pasoDeuda(esc(s.nombre), dinP(s.mensual), s.meses) : s.tipo === 'ahorrar' ? T.pasoAhorrar(dinP(s.monto)) : T.pasoRevisar;
     return `<div class="paso"><b>${T.pasoT}</b><p class="nota">${txt}</p></div>`;
   }
   function vRecortes(d) {
@@ -229,9 +228,9 @@ window.Secciones = function (W) {
       if (a.meses && b.meses) menos = a.meses - b.meses;
     }
     return `<section class="tarjeta"><h2>✂️ ${T.recT}</h2><ul class="consejos">
-      ${r.cats.map(x => `<li>${cat(x.id).icono} ${x.grupo === 'necesidades' ? T.recCatNec(esc(catNombre(x.id)), din(x.real), din(x.sugerido), din(x.ahorro)) : T.recCat(esc(catNombre(x.id)), din(x.real), din(x.sugerido), din(x.ahorro))}</li>`).join('')}
-      ${r.gustos ? `<li>📺 ${T.recGustos(r.gustos, din(r.gustosMes))}</li>` : ''}
-      ${menos > 0 ? `<li>🎯 ${T.recDeudas(din(r.total), menos)}</li>` : ''}</ul><p class="nota">${T.avisoConsejos}</p></section>`;
+      ${r.cats.map(x => `<li>${cat(x.id).icono} ${x.grupo === 'necesidades' ? T.recCatNec(esc(catNombre(x.id)), dinP(x.real), dinP(x.sugerido), dinP(x.ahorro)) : T.recCat(esc(catNombre(x.id)), dinP(x.real), dinP(x.sugerido), dinP(x.ahorro))}</li>`).join('')}
+      ${r.gustos ? `<li>📺 ${T.recGustos(r.gustos, dinP(r.gustosMes))}</li>` : ''}
+      ${menos > 0 ? `<li>🎯 ${T.recDeudas(dinP(r.total), menos)}</li>` : ''}</ul><p class="nota">${T.avisoConsejos}</p></section>`;
   }
   function vDeudas() {
     const d = D(), ds = CS.deudas(d);

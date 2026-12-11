@@ -1127,3 +1127,20 @@ details.plegable[open] > summary { margin-bottom: 10px; }
   background: var(--cc-bg, #8E7CF0); background-size: var(--cc-size, 100% 100%); margin-bottom: 8px; }
 .con-foto { color: #fff !important; text-shadow: 0 1px 3px rgb(0 0 0 / .65) !important; }
 .cc.con-foto::after { display: none; }
+/* v33b: contraste AA en Mi plan (texto ámbar y etiqueta «Sugerida» sobre verde) */
+.estado-justo { color: #7A5000; } [data-oscuro] .estado-justo { color: var(--amarillo); }
+.regla i { color: #04170F; }
+/* v33b: el modo oscuro de Lavanda usaba el «oscuro» claro; sin esto los chips quedaban oscuros sobre oscuro */
+:root[data-oscuro] { --oscuro: #F4F1FF; --sobre-oscuro: #16132A; }
+/* v33b: textos de estado con contraste AA en modo claro */
+.estado-ok { color: #0B6B3E; } [data-oscuro] .estado-ok { color: var(--pos); }
+.alcanza.rojo .total b { color: #B42328; } .alcanza.amarillo .total b { color: #7A5000; }
+[data-oscuro] .alcanza.rojo .total b { color: var(--rojo); } [data-oscuro] .alcanza.amarillo .total b { color: var(--amarillo); }
+/* v33b: opciones no elegidas del selector de segmentos: texto del tema, no el oscuro del elegido */
+.segmento span { color: var(--texto); }
+.alcanza.verde .total b { color: #0B6B3E; } [data-oscuro] .alcanza.verde .total b { color: var(--verde); }
+:root[data-tema="lavanda"][data-oscuro] { --oscuro: #F4F1FF; --sobre-oscuro: #16132A; }
+/* v33b: contraste AA en modo claro para «mal» y la etiqueta «Sugerida» */
+.total.mal b { color: #B42328; } [data-oscuro] .total.mal b { color: var(--rojo); }
+.regla i { background: #0B6B3E; color: #fff; } [data-oscuro] .regla i { background: var(--verde); color: #04170F; }
+.cuenta-mes li.total.mal b { color: #B42328; } [data-oscuro] .cuenta-mes li.total.mal b { color: var(--rojo); }

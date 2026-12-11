@@ -2,7 +2,7 @@
 // Las secciones Planes y Calculadora están en secciones.js (reciben el contexto W).
 (function () {
   'use strict';
-  const APP_VERSION = '33';
+  const APP_VERSION = '34';
   const L = window.Logica, T = window.T, G = window.Graficas, B = window.Boveda, PL = window.Planes, PR = window.Prestamos, S = window.Sistema, CS = window.Consejos;
   const $ = s => document.querySelector(s);
   // v23: en Chrome de Android la página se achica con el teclado (así Guardar queda visible). Safari no conoce la clave y la marca como error.
@@ -428,7 +428,7 @@
   // ---------- ayudas ----------
   const P = () => D.ajustes.monedaPrincipal;
   const oculto = () => !!D.ajustes.ocultarMontos;
-  const din = (c, m, corto) => (oculto() ? '<span class="oculto">••••</span>' : L.formato(c, m || P(), corto));
+  const din = (c, m, corto, entero) => (oculto() ? '<span class="oculto">••••</span>' : L.formato(c, m || P(), corto, entero));
   const cuentasVivas = () => D.cuentas.filter(c => !c.borrado);
   const cuenta = id => D.cuentas.find(c => c.id === id);
   const cat = id => D.categorias.find(c => c.id === id) || { icono: '•', color: '#8E8E93' };
@@ -2509,6 +2509,10 @@
     else if (a === 'mover') { if (cuentasVivas().length < 2) aviso(T.dosCuentas, true); else hojaMov(null, 'transferencia'); }
     else if (a === 'nueva-cuenta') hojaCuenta();
     else if (a === 'nuevo-prestamo') hojaPrestamo('deuda');
+    else if (a === 'plan-agregar') abrirHoja(`<h2>${T.planAgregarT}</h2><div class="arma-botones">
+      <button type="button" class="pildora" data-accion="nomina-nueva">💼 ${T.armaNomina}</button><button type="button" class="pildora" data-accion="fijo-nuevo">📌 ${T.armaFijo}</button>
+      <button type="button" class="pildora" data-accion="cat-nueva-plan">🏷️ ${T.armaCat}</button><button type="button" class="pildora" data-accion="nuevo-prestamo">🏦 ${T.armaDeuda}</button>
+      <button type="button" class="pildora" data-accion="meta-nueva">🎯 ${T.armaMeta}</button><button type="button" class="pildora" data-accion="nueva-cuenta">＋ ${T.cuenta}</button></div>`, async () => {}, { sinAcciones: true });
     else if (a === 'presupuesto') { tab = 'planes'; X.irA('plan'); pintar(); setTimeout(() => { const e = $('#mi-presupuesto'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); } // v24: el presupuesto se arma en Mi plan
     else if (a === 'categorias') hojaCategorias();
     else if (a === 'ocultar') { D.ajustes.ocultarMontos = !oculto(); guardar(); }

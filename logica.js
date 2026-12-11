@@ -105,9 +105,9 @@
 
   const nf = new Intl.NumberFormat('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const nf0 = new Intl.NumberFormat('es-DO', { maximumFractionDigits: 0 });
-  function formato(centavos, moneda, corto) {
+  function formato(centavos, moneda, corto, entero) {
     const neg = centavos < 0, v = Math.abs(centavos) / 100;
-    const n = corto ? (v >= 1e6 ? nf.format(v / 1e6).replace(/\.?0+$/, '') + 'M' : v >= 1e4 ? nf0.format(v / 1e3) + 'k' : nf0.format(v)) : nf.format(v);
+    const n = entero ? nf0.format(Math.round(v)) : corto ? (v >= 1e6 ? nf.format(v / 1e6).replace(/\.?0+$/, '') + 'M' : v >= 1e4 ? nf0.format(v / 1e3) + 'k' : nf0.format(v)) : nf.format(v);
     return (neg ? '−' : '') + (MONEDAS[moneda] || moneda + ' ') + n;
   }
 
