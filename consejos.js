@@ -294,6 +294,14 @@
     return { cats, gustos: gustos.length, gustosMes, total: cats.reduce((s, x) => s + x.ahorro, 0) };
   }
 
+  // v32: un solo paso concreto según la realidad del mes. Si no alcanza: recortar la categoría que más pasa; si alcanza: deuda más chica o ahorro.
+  function siguientePaso(d, h) {
+    const a = alcanza(d, h); if (!a.ingreso) return null;
+    if (a.queda < 0) { const x = recortes(d, h).cats[0]; return x ? { tipo: 'recortar', id: x.id, ahorro: x.ahorro } : { tipo: 'revisar' }; }
+    const ds = deudas(d).sort((x, y) => x.saldo - y.saldo);
+    if (ds.length) { const mensual = Math.max(1, Math.round(a.queda * 0.5)); return { tipo: 'deuda', nombre: ds[0].nombre, mensual, meses: Math.ceil(ds[0].saldo / mensual) }; }
+    return { tipo: 'ahorrar', monto: Math.round(a.queda * 0.2) };
+  }
   // v24: Hogar: sueldo de cada uno, total y aporte justo a los pagos fijos (proporcional al sueldo o mitad y mitad).
   function hogar(d, h) {
     const ns = vivas(d.nominas), neto = n => Math.round(PL.nominaNeto(n, d.ajustes.pais).neto * L.vecesAlMes(n.rec));
@@ -316,7 +324,7 @@
     return { yo, pareja, total, pctYo, pctPareja: 1 - pctYo, fijos, aporteYo: Math.round(fijos * pctYo), aportePareja: fijos - Math.round(fijos * pctYo), mitad,
       mes, porFijo, compYo, compPareja, gastoHogar, pusoYo, pusoPareja, tocaYo, tocaPareja: gastoHogar - tocaYo, saldado, balance, gastos: comp };
   }
-  const api = { hogar, compraHoy, rankingTarjetas, deudas, planDeudas, objetivoDeudas, alcanza, recortes, grupoDe, PERIODOS, saludPeriodo, REGLAS, NECESIDADES, DESEOS, CIUDADES, VIVIENDA, ingresoMensual, gastoPromedio, costoVida, recomendarRegla, plan, fondoEmergencia, proyeccionAhorro, LOGROS, logros };
+  const api = { hogar, compraHoy, rankingTarjetas, deudas, planDeudas, objetivoDeudas, alcanza, recortes, siguientePaso, grupoDe, PERIODOS, saludPeriodo, REGLAS, NECESIDADES, DESEOS, CIUDADES, VIVIENDA, ingresoMensual, gastoPromedio, costoVida, recomendarRegla, plan, fondoEmergencia, proyeccionAhorro, LOGROS, logros };
   g.Consejos = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

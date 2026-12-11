@@ -207,7 +207,14 @@ window.Secciones = function (W) {
       ${fila('💼 ' + T.alcCobras, a.ingreso, '')}${a.fijos ? fila('🏠 ' + T.fijos, a.fijos, '− ') : ''}${a.cuotas ? fila('🏦 ' + T.alcCuotas, a.cuotas, '− ') : ''}${a.tarjetas ? fila('💳 ' + T.alcTarjetas, a.tarjetas, '− ') : ''}
       <li class="total"><span>${a.queda >= 0 ? T.alcQueda : T.alcFalta}</span><b>${din(Math.abs(a.queda))}</b></li></ul>
       <p class="nota">${a.nivel === 'verde' ? T.alcVerde(din(Math.round(a.queda * 0.3))) : a.nivel === 'amarillo' ? T.alcAmarillo : T.alcRojo}</p>
+      ${vPaso(d)}
       ${a.nivel !== 'verde' && CS.deudas(d).length ? `<button class="pildora oscura ancho" data-accion="plan-sub" data-sub="deudas">🎯 ${T.verPlanDeudas}</button>` : ''}</section>`;
+  }
+  // v32: un solo paso concreto, según la realidad del mes.
+  function vPaso(d) {
+    const s = CS.siguientePaso(d, L.hoy()); if (!s) return '';
+    const txt = s.tipo === 'recortar' ? T.pasoRecortar(esc(catNombre(s.id)), din(s.ahorro)) : s.tipo === 'deuda' ? T.pasoDeuda(esc(s.nombre), din(s.mensual), s.meses) : s.tipo === 'ahorrar' ? T.pasoAhorrar(din(s.monto)) : T.pasoRevisar;
+    return `<div class="paso"><b>${T.pasoT}</b><p class="nota">${txt}</p></div>`;
   }
   function vRecortes(d) {
     const r = CS.recortes(d, L.hoy()); if (!r.cats.length && !r.gustos) return '';

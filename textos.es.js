@@ -90,6 +90,8 @@ window.T = {
   tcHint: (d, f) => `💳 Este consumo lo pagas el ${f}: tienes ${d} días.`, tcMejor: (n, x) => `💡 Con la ${n} tendrías ${x} días más.`,
   alcT: '¿Me alcanza el sueldo?', alcTHogar: '¿Nos alcanza?', alcCobras: 'Cobras al mes', alcCuotas: 'Cuotas de préstamos', alcTarjetas: 'Lo que debes en tarjetas',
   alcQueda: 'Te quedan', alcFalta: 'Te faltan',
+  pasoT: '👣 Tu siguiente paso', pasoRecortar: (c, x) => `Baja «${c}» unos ${x} al mes: es lo que más pasa de tu plan.`, pasoRevisar: 'Revisa tus pagos fijos: este mes salen más que lo que entra. No es un fracaso; es el punto de partida.',
+  pasoDeuda: (n, m, k) => `Pon ${m} al mes en «${n}». Así la terminas en unos ${k} meses.`, pasoAhorrar: x => `Aparta ${x} al mes para tu fondo: poco a poco se nota.`,
   alcVerde: x => `🟢 Te alcanza y te sobra. Si ahorras al menos ${x} al mes, tu fondo crece rápido.`,
   alcAmarillo: '🟡 Te alcanza justo. Mira abajo dónde puedes recortar para respirar.',
   alcRojo: '🔴 Este mes no te alcanza para todo. Un plan de deudas y unos recortes te ayudan a salir.',

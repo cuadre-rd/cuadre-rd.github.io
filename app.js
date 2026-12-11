@@ -2,7 +2,7 @@
 // Las secciones Planes y Calculadora están en secciones.js (reciben el contexto W).
 (function () {
   'use strict';
-  const APP_VERSION = '31';
+  const APP_VERSION = '32';
   const L = window.Logica, T = window.T, G = window.Graficas, B = window.Boveda, PL = window.Planes, PR = window.Prestamos, S = window.Sistema, CS = window.Consejos;
   const $ = s => document.querySelector(s);
   // v23: en Chrome de Android la página se achica con el teclado (así Guardar queda visible). Safari no conoce la clave y la marca como error.
@@ -1110,7 +1110,7 @@
         ${par ? `<small>${din(Math.abs(L.saldoCuenta(D, par.id)), par.moneda)}</small>` : ''}
         <div class="acciones-cab">${c ? `${c.tipo === 'credito' ? `<button class="pildora oscura" data-accion="cab-pagar">${T.pagarTarjeta}</button>` : ''}
           <button class="pildora" data-accion="cab-editar">${T.editarCuenta}</button><button class="pildora" data-accion="cab-saldo">${T.fijarSaldo}</button>`
-        : `<button class="pildora" data-accion="mover">↔️ ${T.transferencia}</button>`}<button class="pildora" data-tab-ir="cuentas" aria-label="${T.misCuentas}">🏦 ${T.misCuentas}</button></div>
+        : `<button class="pildora" data-accion="mover">↔️ ${T.transferencia}</button>`}<button class="pildora oscura" data-accion="nueva-cuenta">＋ ${T.cuenta}</button><button class="pildora" data-tab-ir="cuentas" aria-label="${T.misCuentas}">🏦 ${T.misCuentas}</button></div>
       </section>
       ${f.buscar || f.texto ? `<label class="campo buscar"><input type="search" data-filtro="texto" value="${esc(f.texto)}" placeholder="🔎 ${T.buscarMovs}" aria-label="${T.buscarMovs}"></label>${f.texto.trim() ? `<p class="nota">${T.buscandoTodo}</p>` : ''}` : ''}
       <div class="periodo-fila"><label class="pildora selector-per">📅 <select id="per-sel" aria-label="${T.periodo}">${pers.map(p => `<option value="${p}" ${f.per === p ? 'selected' : ''}>${T.periodos2[p]}</option>`).join('')}</select><span aria-hidden="true">▾</span></label>
