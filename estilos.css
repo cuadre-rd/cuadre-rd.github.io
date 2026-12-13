@@ -1144,3 +1144,22 @@ details.plegable[open] > summary { margin-bottom: 10px; }
 .total.mal b { color: #B42328; } [data-oscuro] .total.mal b { color: var(--rojo); }
 .regla i { background: #0B6B3E; color: #fff; } [data-oscuro] .regla i { background: var(--verde); color: #04170F; }
 .cuenta-mes li.total.mal b { color: #B42328; } [data-oscuro] .cuenta-mes li.total.mal b { color: var(--rojo); }
+
+/* v35: frase de inicio y menú «¿Qué pasó?» */
+.frase-inicio { font-size: 1.05rem; font-weight: 700; margin: 6px 0 2px; }
+.frase-inicio.pos { color: #0B6B3E; } .frase-inicio.neg { color: #B42328; }
+[data-oscuro] .frase-inicio.pos { color: var(--verde); } [data-oscuro] .frase-inicio.neg { color: var(--rojo); }
+.que-paso { display: grid; gap: 10px; margin-top: 8px; }
+.que-paso .pildora { width: 100%; justify-content: flex-start; font-size: 1.05rem; min-height: 56px; padding: 14px 16px; }
+/* v35: tarjeta de saldo premium: degradado profundo, texto blanco de alto contraste y brillo suave en todos los temas */
+.hero { background: linear-gradient(145deg, #1B2470 0%, #3A2CA6 52%, #6B3FD9 100%); color: #fff;
+  --hero-texto: #fff; --hero-suave: rgb(255 255 255 / .8); --hero-caja: rgb(255 255 255 / .16);
+  border: 1px solid rgb(255 255 255 / .2);
+  box-shadow: 0 22px 44px -18px rgb(30 25 110 / .6), inset 0 1px 0 rgb(255 255 255 / .28); }
+.hero::before { background: radial-gradient(circle, rgb(120 210 255 / .5), transparent 62%); }
+.hero-monto { color: #fff; text-shadow: 0 2px 16px rgb(0 0 0 / .2); }
+.hero .hero-nota { color: #FFE3A3; }
+.hero .frase-inicio { color: #fff; background: rgb(255 255 255 / .14); border-radius: 999px; padding: 6px 12px; display: inline-block; margin: 4px 0 6px; }
+.hero .frase-inicio.neg { color: #FFD6D8; }
+.hero .frase-inicio.pos { color: #CFFFE8; }
+[data-tema] .hero .frase-inicio.pos, [data-tema] .hero .frase-inicio.neg { color: inherit; }

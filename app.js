@@ -2,7 +2,7 @@
 // Las secciones Planes y Calculadora están en secciones.js (reciben el contexto W).
 (function () {
   'use strict';
-  const APP_VERSION = '34';
+  const APP_VERSION = '35';
   const L = window.Logica, T = window.T, G = window.Graficas, B = window.Boveda, PL = window.Planes, PR = window.Prestamos, S = window.Sistema, CS = window.Consejos;
   const $ = s => document.querySelector(s);
   // v23: en Chrome de Android la página se achica con el teclado (así Guardar queda visible). Safari no conoce la clave y la marca como error.
@@ -503,7 +503,7 @@
     rosado: ['linear-gradient(160deg,#FFE6F0,#FFB0CC)', '#D6336C'], naturaleza: ['linear-gradient(160deg,#F1F0E2,#B9CF94)', '#3F5F2A'] };
   const mqOscuro = matchMedia('(prefers-color-scheme: dark)');
   function aplicarTema() {
-    const h = document.documentElement, tema = TEMAS.includes(D.ajustes.tema) ? D.ajustes.tema : 'lavanda', modo = D.ajustes.modo || 'auto';
+    const h = document.documentElement, tema = TEMAS.includes(D.ajustes.tema) ? D.ajustes.tema : 'oceano', modo = D.ajustes.modo || 'claro'; // v35: claro y Océano por defecto
     h.dataset.tema = tema;
     if (modo === 'oscuro' || (modo === 'auto' && mqOscuro.matches)) h.dataset.oscuro = ''; else delete h.dataset.oscuro;
     const vista = ['movil', 'pc'].includes(D.ajustes.vista) && !S.esApk() ? D.ajustes.vista : ''; // v24: tipo de vista (vacío = automática por el ancho)
@@ -615,6 +615,13 @@
   }
 
   // v25: lo que debes, aparte del dinero: cada tarjeta y lo pendiente de pagar este mes (fijos, cuotas, SAM).
+  // v35: una frase para entender el mes de un vistazo (te sobra / te faltan)
+  function heroFrase(d) {
+    const a = CS.alcanza(d, L.hoy()); if (!a.ingreso) return '';
+    const monto = din(Math.abs(a.queda));
+    const txt = a.queda < 0 ? T.fraseFalta(monto) : a.nivel === 'amarillo' ? T.fraseJusto : T.fraseSobra(monto);
+    return `<p class="frase-inicio ${a.queda < 0 ? 'neg' : 'pos'}">${txt}</p>`;
+  }
   function heroDebe(hoy) {
     const tcs = cuentasVivas().filter(c => c.tipo === 'credito' && !c.castigado && !c.privada && L.saldoCuenta(D, c.id) < 0);
     const pend = pendientesMes(hoy).filter(p => ['fijo', 'cuota', 'sam'].includes(p.tipo)), urge = pendientesMes(hoy).filter(p => p.dias <= 0).length;
@@ -687,6 +694,7 @@
         <div class="hero-top"><small>${T.tuDinero}</small>
           <button class="icono-btn" data-accion="ocultar" aria-label="${oculto() ? T.mostrar : T.ocultar}">${ico(oculto() ? 'ojoNo' : 'ojo')}</button></div>
         <strong class="hero-monto" ${oculto() ? '' : `data-contar="${din0.total}" data-mon="${P()}"`}>${din(din0.total)}</strong>
+        ${heroFrase(D)}
         <div class="chips-hero">
           ${otrasD.length ? `<span>${din(din0.porMoneda[P()] || 0)}</span>` : ''}${otrasD.map(([m, v]) => `<span>${din(v, m)}</span>`).join('')}
           ${D.boveda ? `<button class="chip-boveda" data-accion="${sesion ? 'bloquear' : 'desbloquear'}">${ico('candado')} ${sesion ? T.bovedaAbierta : T.bovedaOculta}</button>` : ''}
@@ -1199,7 +1207,7 @@
         ${D.ajustes.guiaOculta ? `<button class="pildora ancho" data-accion="ver-guia">🎮 ${T.verGuia}</button>` : ''}
       </section>
       <h2 class="sub">🎨 ${T.diseno}</h2><section class="tarjeta">
-        <div class="temas">${TEMAS.map(t => `<button class="tema-btn" data-accion="tema" data-tema="${t}" aria-pressed="${(D.ajustes.tema || 'lavanda') === t}">
+        <div class="temas">${TEMAS.map(t => `<button class="tema-btn" data-accion="tema" data-tema="${t}" aria-pressed="${(D.ajustes.tema || 'oceano') === t}">
           <i style="background:${MUESTRAS[t][0]};--m2:${MUESTRAS[t][1]}"></i><small>${T.temas[t]}</small></button>`).join('')}</div>
         <div class="segmento" role="radiogroup" aria-label="${T.modo}">${['auto', 'claro', 'oscuro'].map(m => `<label><input type="radio" name="modo-app" value="${m}" ${(D.ajustes.modo || 'auto') === m ? 'checked' : ''}><span>${T.modos[m]}</span></label>`).join('')}</div>
         ${S.esApk() ? '' : `<p class="campo-et">🖥️ ${T.tipoVista}</p><div class="segmento" role="radiogroup" aria-label="${T.tipoVista}">${['auto', 'movil', 'pc'].map(v => `<label><input type="radio" name="vista-app" value="${v}" ${(D.ajustes.vista || 'auto') === v ? 'checked' : ''}><span>${T.vistas[v]}</span></label>`).join('')}</div>
@@ -2506,6 +2514,9 @@
     const a = el.dataset.accion;
     const ir = (t, sub) => { tab = t; if (sub) X.irA(sub); pintar(); window.scrollTo(0, 0); };
     if (a === 'gasto' || a === 'ingreso') hojaMov(null, a);
+    else if (a === 'que-paso') abrirHoja(`<h2>¿Qué pasó?</h2><div class="que-paso">
+      <button type="button" class="pildora" data-accion="gasto">💸 Gasté dinero</button><button type="button" class="pildora" data-accion="ingreso">💰 Recibí dinero</button>
+      <button type="button" class="pildora" data-accion="mover">🔁 Pasé dinero de una cuenta a otra</button><button type="button" class="pildora" data-accion="nuevo-prestamo">🤝 Pedí o presté un préstamo</button></div>`, async () => {}, { sinAcciones: true });
     else if (a === 'mover') { if (cuentasVivas().length < 2) aviso(T.dosCuentas, true); else hojaMov(null, 'transferencia'); }
     else if (a === 'nueva-cuenta') hojaCuenta();
     else if (a === 'nuevo-prestamo') hojaPrestamo('deuda');
@@ -2713,6 +2724,8 @@
     if (window.WALLET_PREVIEW) { const b = $('#preview'); b.textContent = T.vistaPrevia; b.hidden = false; }
     try { D = L.normalizar(L.migrar((await DB.cargar()) || L.vacio())); }
     catch (e) { console.error(e); aviso(T.errorGuardar, true); }
+    // v35: Océano claro para todas las personas que usan la app, una sola vez (luego cada quien elige)
+    if (D.ajustes && !D.ajustes.temaV35) { D.ajustes.tema = 'oceano'; D.ajustes.modo = 'claro'; D.ajustes.temaV35 = true; }
     // Logros que ya estaban cumplidos al actualizar: se marcan sin confeti.
     if (D.ajustes.misionesVersion !== L.MISIONES_VERSION) { // misiones nuevas que ya estaban cumplidas: sin confeti
       D.ajustes.misionesCelebradas = L.misiones(D).lista.filter(x => x.hecho).map(x => x.id); D.ajustes.misionesVersion = L.MISIONES_VERSION;
