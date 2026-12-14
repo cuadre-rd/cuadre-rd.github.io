@@ -1163,3 +1163,40 @@ details.plegable[open] > summary { margin-bottom: 10px; }
 .hero .frase-inicio.neg { color: #FFD6D8; }
 .hero .frase-inicio.pos { color: #CFFFE8; }
 [data-tema] .hero .frase-inicio.pos, [data-tema] .hero .frase-inicio.neg { color: inherit; }
+/* v35b: estilo de la referencia: tarjeta lavanda pastel con texto blanco, y la etiqueta destacada del gráfico */
+.hero { background: linear-gradient(150deg, #9C86F0 0%, #8267E0 100%); color: #fff;
+  box-shadow: 0 20px 40px -18px rgb(96 66 200 / .55), inset 0 1px 0 rgb(255 255 255 / .35); }
+.hero::before { background: radial-gradient(circle, rgb(255 240 200 / .45), transparent 60%); }
+.hero-monto { font-weight: 800; }
+.chips-hero span, .chip-boveda { background: rgb(255 255 255 / .22); }
+/* v35c: forma de tarjeta: las cuentas apiladas son tarjetas redondeadas y pastel, con más altura */
+.pila-c { height: 84px; border-radius: 26px 26px 0 0; padding: 18px 20px; color: #2B2140; background: #FFD58A; border: 0; box-shadow: 0 -6px 16px -10px rgb(40 30 90 / .35); font-weight: 650; }
+.pila-c:nth-child(1) { background: #D8CCFF; }
+.pila-c:nth-child(2) { background: #FFD58A; }
+.pila-c span, .pila-c b { color: #2B2140; }
+.hero { border-radius: 28px; }
+.pila .pila-c, .pila .pila-c:not([data-dis]):not(.con-foto):nth-child(2) { background: #FFD58A; color: #2B2140; text-shadow: none; }
+.pila .pila-c:nth-child(1), .pila .pila-c:not([data-dis]):not(.con-foto):nth-child(1) { background: #D8CCFF; }
+
+/* ---------- Glass: vidrio esmerilado sobre degradado azul-blanco con reflejos (inspirado en referencias Liquid Glass) ---------- */
+:root[data-tema="glass"] { --letra-titulo: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; --letra: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --fondo: #DCEBFA; --texto: #0E2238; --suave: rgb(14 34 56 / .7); --sep: rgb(14 34 56 / .1); --sup2: rgb(255 255 255 / .35);
+  --sup: rgb(255 255 255 / .5); --sup-fuerte: rgb(255 255 255 / .72); --sup-solida: #F4F9FF; --borde: rgb(255 255 255 / .85);
+  --acento: #1B5FA8; --oscuro: #14467A; --sobre-oscuro: #FFFFFF; --verde: #1E8A5A; --b-op: .9; --b1: #9FD0F5; --b2: #FFD7B5; --b3: #BFE3FF; --b4: #FFFFFF;
+  --lila: #DDE6FF; --durazno: #FFE3C9; --menta: #D6F5E6; --rosa: #FFE0EC;
+  --hero: linear-gradient(150deg, rgb(120 180 240 / .75), rgb(70 120 210 / .7)); --hero-texto: #fff; --hero-suave: rgb(255 255 255 / .85); --hero-caja: rgb(255 255 255 / .22);
+  --marca: linear-gradient(135deg, #5FA8F0, #3A6FD0); --radio: 26px; --trazo: 2; --hoja: #7FB4EC; }
+:root[data-tema="glass"][data-oscuro] { --fondo: #0A1A2E; --texto: #EAF4FF; --suave: rgb(234 244 255 / .72); --sep: rgb(255 255 255 / .12); --sup2: rgb(255 255 255 / .08);
+  --sup: rgb(20 40 66 / .55); --sup-fuerte: rgb(28 52 82 / .75); --sup-solida: #14283F; --borde: rgb(255 255 255 / .16);
+  --acento: #8CC4FF; --oscuro: #CFE6FF; --sobre-oscuro: #0A1A2E; --verde: #5CE0A8; --b1: #1F4C80; --b2: #3A2A5A; --b3: #14406A; --b4: #0E2A44;
+  --lila: #1E2E55; --durazno: #3A2C24; --menta: #163A34; --rosa: #3A2233; --hoja: #3E7BB8; }
+[data-tema="glass"] .tarjeta, [data-tema="glass"] .hero, [data-tema="glass"] .pila-c, [data-tema="glass"] .hoja-cuerpo {
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 12px 32px rgb(20 60 110 / .16); border: 1px solid var(--borde); }
+[data-tema="glass"][data-oscuro] .tarjeta, [data-tema="glass"][data-oscuro] .hero { box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 12px 32px rgb(0 0 0 / .35); }
+[data-tema="glass"] .hero { background: var(--hero); }
+[data-tema="glass"] .hero::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(120deg, rgb(255 255 255 / .35) 0%, rgb(255 255 255 / 0) 42%); }
+[data-tema="glass"] .fondo::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 15% 5%, var(--b1), transparent 48%), radial-gradient(circle at 95% 95%, var(--b2), transparent 46%), radial-gradient(circle at 80% 30%, var(--b3), transparent 40%); opacity: var(--b-op); }
+[data-tema="glass"] .barra { backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); background: var(--sup-fuerte); }
+[data-tema="glass"] .barra .fab { background: var(--marca); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 8px 20px rgb(40 100 190 / .35); }

@@ -2,7 +2,7 @@
 // Las secciones Planes y Calculadora están en secciones.js (reciben el contexto W).
 (function () {
   'use strict';
-  const APP_VERSION = '35';
+  const APP_VERSION = '36';
   const L = window.Logica, T = window.T, G = window.Graficas, B = window.Boveda, PL = window.Planes, PR = window.Prestamos, S = window.Sistema, CS = window.Consejos;
   const $ = s => document.querySelector(s);
   // v23: en Chrome de Android la página se achica con el teclado (así Guardar queda visible). Safari no conoce la clave y la marca como error.
@@ -496,11 +496,11 @@
   }
 
   // ---------- diseño (5 temas) y modo claro/oscuro ----------
-  const TEMAS = ['lavanda', 'vidrio', 'atardecer', 'oceano', 'menta', 'tech', 'princesa', 'rosado', 'naturaleza'];
+  const TEMAS = ['lavanda', 'vidrio', 'atardecer', 'oceano', 'menta', 'tech', 'princesa', 'rosado', 'naturaleza', 'glass'];
   const MUESTRAS = { lavanda: ['linear-gradient(160deg,#E6E1FA,#C9C3F4)', '#111015'], vidrio: ['linear-gradient(160deg,#E4DCFF,#FFD9C8)', '#16132A'],
     atardecer: ['linear-gradient(160deg,#FFD8C2,#F7A1AE)', '#2B1D1A'], oceano: ['linear-gradient(180deg,#E6F6FF 40%,#5FB4E8)', '#0B5E8E'], menta: ['linear-gradient(160deg,#E2F7C9,#BDEEDB)', '#0F2E27'],
     tech: ['repeating-linear-gradient(0deg,#0B1220 0 9px,#14304A 9px 10px)', '#00E5FF'], princesa: ['linear-gradient(160deg,#EEF2F8,#A9BCD9)', '#4F6E9C'],
-    rosado: ['linear-gradient(160deg,#FFE6F0,#FFB0CC)', '#D6336C'], naturaleza: ['linear-gradient(160deg,#F1F0E2,#B9CF94)', '#3F5F2A'] };
+    rosado: ['linear-gradient(160deg,#FFE6F0,#FFB0CC)', '#D6336C'], naturaleza: ['linear-gradient(160deg,#F1F0E2,#B9CF94)', '#3F5F2A'], glass: ['linear-gradient(160deg,#DCEBFA,#FFD7B5)', '#1B5FA8'] };
   const mqOscuro = matchMedia('(prefers-color-scheme: dark)');
   function aplicarTema() {
     const h = document.documentElement, tema = TEMAS.includes(D.ajustes.tema) ? D.ajustes.tema : 'oceano', modo = D.ajustes.modo || 'claro'; // v35: claro y Océano por defecto
@@ -700,10 +700,10 @@
           ${D.boveda ? `<button class="chip-boveda" data-accion="${sesion ? 'bloquear' : 'desbloquear'}">${ico('candado')} ${sesion ? T.bovedaAbierta : T.bovedaOculta}</button>` : ''}
         </div>
         ${r.faltaTasa ? `<p class="hero-nota">${T.faltaTasa}</p>` : ''}
-        ${heroDebe(hoy)}
         </div><div class="hero-pag">${heroEsteMes(hoy, din0.total)}</div></div>
         <div class="hero-puntos" role="tablist">${[T.tuDinero, T.esteMesT].map((t, i) => `<button role="tab" data-accion="hero-pag" data-i="${i}" aria-selected="${i === 0}" aria-label="${t}"></button>`).join('')}</div>
       </section></div>
+      <section class="tarjeta debe-seccion"><h2 class="debe-titulo">${T.debesT}</h2>${heroDebe(hoy)}</section>
       <section class="tarjeta mis-gastos"><div><small>${T.misGastosMes(mesLargo(r.mes))}</small><b class="mg-monto">${din(r.gastos)}</b>
         <small class="${pr.limite ? L.nivel(pr.pct) : ''}">${pr.limite ? T.pctPres(Math.round(pr.pct * 100)) : T.sinPresCorto}</small></div>
         <button class="mg-mas" data-accion="gasto" aria-label="${T.gasto}">${ico('mas')}</button></section>
