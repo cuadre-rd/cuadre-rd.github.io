@@ -2,7 +2,7 @@
 // Las secciones Planes y Calculadora están en secciones.js (reciben el contexto W).
 (function () {
   'use strict';
-  const APP_VERSION = '37';
+  const APP_VERSION = '42';
   const L = window.Logica, T = window.T, G = window.Graficas, B = window.Boveda, PL = window.Planes, PR = window.Prestamos, S = window.Sistema, CS = window.Consejos;
   const $ = s => document.querySelector(s);
   // v23: en Chrome de Android la página se achica con el teclado (así Guardar queda visible). Safari no conoce la clave y la marca como error.
@@ -503,15 +503,25 @@
   }
 
   // ---------- diseño (5 temas) y modo claro/oscuro ----------
-  const TEMAS = ['lavanda', 'vidrio', 'atardecer', 'oceano', 'menta', 'tech', 'princesa', 'rosado', 'naturaleza', 'glass'];
+  const TEMAS = ['lavanda', 'vidrio', 'atardecer', 'oceano', 'menta', 'tech', 'princesa', 'rosado', 'naturaleza', 'glass', 'nochenevada', 'bosque', 'rojovelero', 'aurorainv', 'marfil'];
+  const NAVI = ['nochenevada', 'bosque', 'rojovelero', 'aurorainv', 'marfil'];
   const MUESTRAS = { lavanda: ['linear-gradient(160deg,#E6E1FA,#C9C3F4)', '#111015'], vidrio: ['linear-gradient(160deg,#E4DCFF,#FFD9C8)', '#16132A'],
     atardecer: ['linear-gradient(160deg,#FFD8C2,#F7A1AE)', '#2B1D1A'], oceano: ['linear-gradient(180deg,#E6F6FF 40%,#5FB4E8)', '#0B5E8E'], menta: ['linear-gradient(160deg,#E2F7C9,#BDEEDB)', '#0F2E27'],
     tech: ['repeating-linear-gradient(0deg,#0B1220 0 9px,#14304A 9px 10px)', '#00E5FF'], princesa: ['linear-gradient(160deg,#EEF2F8,#A9BCD9)', '#4F6E9C'],
-    rosado: ['linear-gradient(160deg,#FFE6F0,#FFB0CC)', '#D6336C'], naturaleza: ['linear-gradient(160deg,#F1F0E2,#B9CF94)', '#3F5F2A'], glass: ['linear-gradient(160deg,#DCEBFA,#FFD7B5)', '#1B5FA8'] };
+    rosado: ['linear-gradient(160deg,#FFE6F0,#FFB0CC)', '#D6336C'], naturaleza: ['linear-gradient(160deg,#F1F0E2,#B9CF94)', '#3F5F2A'], glass: ['linear-gradient(160deg,#DCEBFA,#FFD7B5)', '#1B5FA8'],
+    nochenevada: ['linear-gradient(170deg,#8FA9C4,#4E6886)', '#1A1A1F'], bosque: ['linear-gradient(170deg,#1F5A3E,#0D2E20)', '#D4AF37'], rojovelero: ['linear-gradient(170deg,#8E1B24,#4A0A10)', '#D4AF37'],
+    aurorainv: ['linear-gradient(170deg,#1B6E7A,#3B2A7A)', '#6CF2C2'], marfil: ['linear-gradient(170deg,#FBF7EE,#E9E1CF)', '#B8902F'] };
   const mqOscuro = matchMedia('(prefers-color-scheme: dark)');
+  function temaTemporada() {
+    const a = D.ajustes, enTemp = temporada() === 'navidad', anio = new Date().getMonth() === 0 ? new Date().getFullYear() - 1 : new Date().getFullYear();
+    if (enTemp && a.navidadAplicada !== anio) { a.temaAntes = a.tema || ''; a.tema = 'bosque'; a.navidadAplicada = anio; DB.guardar(D); }
+    else if (!enTemp && a.navidadAplicada && a.temaAntes !== undefined && NAVI.includes(a.tema)) { a.tema = a.temaAntes || ''; delete a.temaAntes; DB.guardar(D); }
+  }
   function aplicarTema() {
+    temaTemporada();
     const h = document.documentElement, tema = TEMAS.includes(D.ajustes.tema) ? D.ajustes.tema : 'oceano', modo = D.ajustes.modo || 'claro'; // v35: claro y Océano por defecto
     h.dataset.tema = tema;
+    if (NAVI.includes(tema)) h.dataset.navi = ''; else delete h.dataset.navi;
     if (modo === 'oscuro' || (modo === 'auto' && mqOscuro.matches)) h.dataset.oscuro = ''; else delete h.dataset.oscuro;
     const vista = ['movil', 'pc'].includes(D.ajustes.vista) && !S.esApk() ? D.ajustes.vista : ''; // v24: tipo de vista (vacío = automática por el ancho)
     if (vista) h.dataset.vista = vista; else delete h.dataset.vista;
@@ -530,6 +540,17 @@
     $('#fecha').textContent = new Date().toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long' });
     $('#titulo').textContent = tab === 'inicio' ? T.saludos[Math.floor(h / 6)] : T[tab];
     $('#titulo').classList.toggle('saludo', tab === 'inicio');
+    // v41e: la isla toma el mismo fondo y color de texto que la tarjeta «Total general» del tema puesto
+    requestAnimationFrame(() => { const is = document.querySelector('.isla'), h = document.querySelector('.pila .hero:not(.hero-cuenta)') || document.querySelector('.hero'); if (!is || !h) return; const cs = getComputedStyle(h); is.style.setProperty("--isla-bg", cs.backgroundImage !== "none" ? cs.backgroundImage : cs.backgroundColor); is.style.color = cs.color; });
+    document.body.classList.toggle('con-isla', tab === 'inicio' && !!cuentasVivas().length);
+    // v42: decoración de temporada (Navidad: 1 dic a 6 ene): nieve cayendo, isla con gorrito y frases navideñas
+    const temp = temporada(); document.body.dataset.temporada = temp;
+    if (temp && !document.getElementById('nieve') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const n = document.createElement('div'); n.id = 'nieve'; n.setAttribute('aria-hidden', 'true');
+      n.innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${6 + (i * 7) % 9}s;--r:${-(i * 1.3) % 12}s;--s:${0.5 + ((i * 13) % 10) / 10}">${'❄❅❆•'[i % 4]}</i>`).join('');
+      document.body.appendChild(n);
+    } else if (!temp) document.getElementById('nieve')?.remove();
+    if (tab !== 'inicio') document.body.classList.remove('isla-abierta');
     if (tab === 'movimientos') tab = 'cartera';
     const vistas = { inicio: vInicio, analisis: vAnalisis, cuentas: vCuentas, ajustes: vAjustes, planes: X.vPlanes, calculadora: X.vCalculadora, cartera: vCartera };
     const v = $('#vista'); v.innerHTML = (swEspera ? `<button class="banda nueva" data-accion="actualizar">🔄 ${T.versionNueva}</button>` : '') + (vistas[tab] || vInicio)();
@@ -630,6 +651,25 @@
     const txt = a.queda < 0 ? T.fraseFalta(monto) : a.nivel === 'amarillo' ? T.fraseJusto : T.fraseSobra(monto);
     return `<p class="frase-inicio ${a.queda < 0 ? 'neg' : 'pos'}">${txt}</p>`;
   }
+  // v40: lo que debes no ocupa Inicio: un botón pequeño (o dejar el dedo sobre «Total general») abre una ventana con todo el detalle.
+  const deudaTotal = () => cuentasVivas().filter(c => ['credito', 'deuda'].includes(c.tipo) && !c.castigado && !c.privada)
+    .reduce((t, c) => t + Math.max(0, -(L.aPrincipal(D, L.saldoCuenta(D, c.id), c.moneda) || 0)), 0);
+  function botonDebes() {
+    const debes = deudaTotal(), falta = cuentasMes(L.hoy()).falta;
+    if (!debes && !falta) return '';
+    return `<button class="tarjeta debe-boton" data-accion="ver-debes"><span>💳 ${T.debesT}</span><b>${din(debes || falta)} ›</b></button>`;
+  }
+  function hojaDebes() {
+    abrirHoja(`<h2>💳 ${T.debesT}</h2>${totalDeudas()}${heroDebe(L.hoy())}
+      <div class="acciones uno"><button type="button" class="pildora" data-cerrar>${T.cerrar}</button></div>`, () => {}, { sinAcciones: true });
+  }
+  function totalDeudas() {
+    const debes = deudaTotal();
+    const falta = cuentasMes(L.hoy()).falta;
+    if (!debes && !falta) return '';
+    return `<div class="em-cuentas tg">${debes ? `<div class="em-fila"><span>💳 ${T.debesTodo}</span><b>${din(debes)}</b></div>` : ''}
+      ${falta ? `<div class="em-fila"><span>📌 ${T.faltaPagarMes}</span><b>${din(falta)}</b></div>` : ''}</div>`;
+  }
   function heroDebe(hoy) {
     const tcs = cuentasVivas().filter(c => c.tipo === 'credito' && !c.castigado && !c.privada && L.saldoCuenta(D, c.id) < 0);
     const pend = pendientesMes(hoy).filter(p => ['fijo', 'cuota', 'sam'].includes(p.tipo)), urge = pendientesMes(hoy).filter(p => p.dias <= 0).length;
@@ -682,24 +722,45 @@
         ${m.items.length > 6 ? `<li><button class="enlace" data-accion="ir-pend">${T.yOtros(m.items.length - 6)}</button></li>` : ''}</ul>` : `<p class="em-nota">${T.sinPendientes}</p>`}`;
   }
 
+  // v41: isla flotante de Inicio: unos ojitos que parpadean y se abre con el saludo, la fecha y la frase del día (solo anima la 1.ª vez).
+  function temporada() {
+    if (D.ajustes.temporada === false) return '';
+    const h = new Date(), m = h.getMonth(), d = h.getDate();
+    return m === 11 || (m === 0 && d <= 6) ? 'navidad' : '';
+  }
+  let islaVista = false, islaMini = false, timerIsla = 0;
+  // v41d: la isla se ve unos segundos y se esconde arriba como una rayita; tocarla la abre otros 8 s.
+  const islaPlegar = ms => { clearTimeout(timerIsla); timerIsla = setTimeout(() => { islaMini = true; document.querySelector('.isla')?.classList.add('mini'); document.body.classList.remove('isla-abierta'); }, ms); };
+  function isla() {
+    const ahora = new Date(), dia = Math.floor((ahora - new Date(ahora.getFullYear(), 0, 0)) / 864e5);
+    const anima = !islaVista && !matchMedia('(prefers-reduced-motion: reduce)').matches; islaVista = true;
+    if (anima) islaPlegar(7000);
+    document.body.classList.toggle('isla-abierta', !islaMini);
+    return `<div class="isla${anima ? ' anima' : ''}${islaMini ? ' mini' : ''}" role="status" data-accion="isla" tabindex="0" aria-label="${T.saludos[Math.floor(ahora.getHours() / 6)]}">
+      <div class="isla-ojos" aria-hidden="true"><i></i><i></i></div>
+      <div class="isla-txt"><b>${T.saludos[Math.floor(ahora.getHours() / 6)]}${D.ajustes.nombre ? '' : ''}</b>${D.ajustes.nombre ? `<em class="isla-nombre">${esc(D.ajustes.nombre)} 👋</em>` : ''}
+        <small>${ahora.toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long' })}</small>
+        <span>${temporada() ? '🎄 ' + T.frasesNavidad[dia % T.frasesNavidad.length] : '✨ ' + T.frasesDia[dia % T.frasesDia.length]}</span></div></div>`;
+  }
   function vInicio() {
     if (!cuentasVivas().length && !D.boveda) {
       return `<section class="hero vacia"><h2>${T.bienvenida}</h2><p>${T.bienvenidaTxt}</p>
         <button class="pildora oscura" data-accion="nueva-cuenta">${T.crearCuenta}</button></section>${tarjetaInstalar()}${vGuia()}`;
     }
     const hoy = L.hoy(), r = L.resumen(D, hoy), rit = L.ritmoMes(D, hoy);
+    const islaHtml = isla();
     const otras = Object.entries(r.porMoneda).filter(([m]) => m !== P());
     const pr = L.presupuesto(D, r.mes);
     const restantes = rit.dias - rit.pasados + 1;
-    const movs = D.movimientos.filter(m => !m.borrado && m.tipo !== 'saldo').sort(L.orden).reverse().slice(0, 3);
+    const movs = D.movimientos.filter(m => !m.borrado && m.tipo !== 'saldo').sort(L.orden).reverse().slice(0, 2); // v40: solo 2 en Inicio
     const queda = pr.limite - pr.usado;
     const din0 = L.dinero(D), otrasD = Object.entries(din0.porMoneda).filter(([m]) => m !== P());
     return `
       ${avisoRespaldo()}${bandaMembresia()}
       ${tarjetaInstalar()}
-      <div class="pila">${pilaCuentas()}<section class="hero">
-        <div class="hero-pags" data-hero-pags><div class="hero-pag">
-        <div class="hero-top"><small>${T.tuDinero}</small>
+      ${islaHtml}<div class="pila">${pilaCuentas()}<section class="hero${frentePila() ? ' hero-cuenta' : ''}${frentePila()?.diseno ? ' hero-real' : ''}"${frentePila() ? ` data-forma="${idxPila(frentePila()) % 5}"` : ''}${frentePila()?.diseno ? ` data-dis="${frentePila().diseno}"` : ''}${frentePila() ? ` style="--pc:${colorPila(frentePila())}"` : ''}>
+        ${frentePila() ? heroCuenta(frentePila()) : `<div class="hero-pags" data-hero-pags><div class="hero-pag">
+        <div class="hero-top"><small>${T.totalGeneral}</small>
           <button class="icono-btn" data-accion="ocultar" aria-label="${oculto() ? T.mostrar : T.ocultar}">${ico(oculto() ? 'ojoNo' : 'ojo')}</button></div>
         <strong class="hero-monto" ${oculto() ? '' : `data-contar="${din0.total}" data-mon="${P()}"`}>${din(din0.total)}</strong>
         ${heroFrase(D)}
@@ -709,9 +770,9 @@
         </div>
         ${r.faltaTasa ? `<p class="hero-nota">${T.faltaTasa}</p>` : ''}
         </div><div class="hero-pag">${heroEsteMes(hoy, din0.total)}</div></div>
-        <div class="hero-puntos" role="tablist">${[T.tuDinero, T.esteMesT].map((t, i) => `<button role="tab" data-accion="hero-pag" data-i="${i}" aria-selected="${i === 0}" aria-label="${t}"></button>`).join('')}</div>
+        <div class="hero-puntos" role="tablist">${[T.totalGeneral, T.esteMesT].map((t, i) => `<button role="tab" data-accion="hero-pag" data-i="${i}" aria-selected="${i === 0}" aria-label="${t}"></button>`).join('')}</div>`}
       </section></div>
-      <section class="tarjeta debe-seccion"><h2 class="debe-titulo">${T.debesT}</h2>${heroDebe(hoy)}</section>
+      <p class="pista-debes">${T.pistaDebes}</p>
       <section class="tarjeta mis-gastos"><div><small>${T.misGastosMes(mesLargo(r.mes))}</small><b class="mg-monto">${din(r.gastos)}</b>
         <small class="${pr.limite ? L.nivel(pr.pct) : ''}">${pr.limite ? T.pctPres(Math.round(pr.pct * 100)) : T.sinPresCorto}</small></div>
         <button class="mg-mas" data-accion="gasto" aria-label="${T.gasto}">${ico('mas')}</button></section>
@@ -749,17 +810,45 @@
   const mesLargo = m => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1).toLocaleDateString('es-DO', { month: 'long' });
   // v31: dos cuentas asomadas detrás de «Tu dinero» (las que tienen foto primero, luego tarjetas y las de más saldo). Tocar abre la cuenta.
   let pilaFrente = '';
-  function pilaCuentas() {
+  const PILA_COLORES = ['#D8CCFF', '#FFD58A', '#BDEFD9', '#FFC9D6', '#C6E4FF', '#FFE3A3', '#C9F2E9', '#F5C6FF', '#FFD0B5', '#D4E7FF']; // v38: cada tarjeta lleva su color, aunque cambie de lugar
+  // v39: la pila es «Total general» + tus cuentas y tarjetas. La del frente se ve completa; tocar una de atrás la pasa al frente.
+  const TOTAL = '__total';
+  function cuentasPila() {
     const val = c => Math.abs(L.aPrincipal(D, L.saldoCuenta(D, c.id), c.moneda) || 0);
-    const cs = cuentasVivas().filter(c => !c.parDe && !c.castigado && ['diaria', 'ahorro', 'inversion', 'credito'].includes(c.tipo))
-      .sort((a, b) => (!!b.fondo - !!a.fondo) || ((b.tipo === 'credito') - (a.tipo === 'credito')) || val(b) - val(a)).slice(0, 2).reverse();
-    const k = cs.findIndex(c => c.id === pilaFrente); if (k >= 0) cs.push(...cs.splice(k, 1)); // la elegida va al frente
-    return cs.map((c, i) => {
+    return cuentasVivas().filter(c => !c.parDe && !c.castigado && !c.privada && ['diaria', 'ahorro', 'inversion', 'credito'].includes(c.tipo))
+      .sort((a, b) => ((b.tipo === 'diaria') - (a.tipo === 'diaria')) || (!!b.fondo - !!a.fondo) || ((b.tipo === 'credito') - (a.tipo === 'credito')) || val(b) - val(a)).slice(0, 3); // v40: la billetera primero
+  }
+  const idxPila = c => Math.max(0, cuentasVivas().findIndex(x => x.id === c.id));
+  const colorPila = c => PILA_COLORES[idxPila(c) % PILA_COLORES.length];
+  const frentePila = () => cuentasPila().find(c => c.id === pilaFrente) || null;
+  function pilaCuentas() {
+    const fr = frentePila(), atras = [...(fr ? [TOTAL] : []), ...cuentasPila().filter(c => c !== fr)].slice(0, 3).reverse();
+    return atras.map((c, i) => {
+      const pos = i + 3 - atras.length; // 0 = la más atrás; 2 = la que toca el frente
+      if (c === TOTAL) return `<button class="pila-c pila-total" style="--i:${pos - 1}" data-c="${TOTAL}" data-accion="pila-frente" data-id="${TOTAL}" aria-label="${T.pasarAlFrente(T.totalGeneral)}">
+        <span class="pc-n"><i>📊 ${T.totalGeneral}</i></span><b>${din(L.dinero(D).total)}</b></button>`;
       const s = L.saldoCuenta(D, c.id), tc = c.tipo === 'credito';
-      const frente = i === cs.length - 1; // la de atrás pasa al frente; la de alante abre la cuenta
-      return `<button class="pila-c" style="--i:${i + 2 - cs.length}" ${frente ? `data-cuenta="${esc(c.id)}"` : `data-accion="pila-frente" data-id="${esc(c.id)}" aria-label="${T.pasarAlFrente(esc(c.banco || c.nombre))}"`} ${c.diseno ? `data-dis="${c.diseno}"` : ''}${attrFondo(c)}>
-        <span>${c.icono} ${esc(c.banco || c.nombre)}${c.ultimos4 ? ` ··${esc(c.ultimos4)}` : ''}</span><b>${tc && s < 0 ? T.debes + ' ' : ''}${din(tc ? Math.abs(s) : s, c.moneda)}</b></button>`;
+      return `<button class="pila-c" style="--i:${pos - 1};--pc:${colorPila(c)}" data-forma="${idxPila(c) % 5}" data-c="${esc(c.id)}" data-accion="pila-frente" data-id="${esc(c.id)}" aria-label="${T.pasarAlFrente(esc(c.banco || c.nombre))}" ${c.diseno ? `data-dis="${c.diseno}"` : ''}${attrFondo(c)}>
+        <span class="pc-n"><i>${c.icono} ${esc(c.banco || c.nombre)}</i>${c.ultimos4 ? `<em>··${esc(c.ultimos4)}</em>` : ''}</span><b>${tc && s < 0 ? T.debes + ' ' : ''}${din(tc ? Math.abs(s) : s, c.moneda)}</b></button>`;
     }).join('');
+  }
+  // La tarjeta del frente cuando es una cuenta: su saldo, el corte y lo que falta, con Pagar y Ver movimientos (como en el banco).
+  function heroCuenta(c) {
+    const s = L.saldoCuenta(D, c.id), tc = c.tipo === 'credito', debe = tc && s < 0, deuda = Math.max(0, -s);
+    const ac = tc ? PL.alCorte(D, c, L.hoy()) : null;
+    const fila = (t, v) => `<div class="em-fila"><span>${t}</span><b>${v}</b></div>`;
+    return `<div class="hero-top"><small>${c.icono} ${esc(c.banco || c.nombre)}${c.ultimos4 ? ` ··${esc(c.ultimos4)}` : ''} · ${T[c.tipo]}</small>
+        <button class="icono-btn" data-accion="ocultar" aria-label="${oculto() ? T.mostrar : T.ocultar}">${ico(oculto() ? 'ojoNo' : 'ojo')}</button></div>
+      ${c.diseno ? '<div class="real-chip" aria-hidden="true"><i class="cc-chip"></i><span class="nfc">)))</span></div>' : ''}
+      <strong class="hero-monto">${debe ? T.debes + ' ' : ''}${din(tc ? Math.abs(s) : s, c.moneda)}</strong>
+      <div class="em-cuentas">
+        ${tc && c.limite ? fila(T.disponible, din(Math.max(0, c.limite - deuda), c.moneda)) : ''}
+        ${ac && ac.falta > 0 ? fila(T.faltaCorte(fechaCorta(ac.limite)), din(ac.falta, c.moneda)) : ''}
+        ${ac && !ac.falta && debe ? fila(T.corteListo, '✓') : ''}
+        ${!tc && s < 0 ? `<p class="aviso-neg">${T.saldoNegativo}</p>` : ''}
+      </div>
+      <div class="acciones-hero">${tc ? `<button class="pildora clara" data-accion="pila-pagar" data-id="${esc(c.id)}">${T.pagarTarjeta}</button>` : `<button class="pildora clara" data-accion="pila-saldo" data-id="${esc(c.id)}">${T.cuantoTengo}</button>`}
+        <button class="pildora clara" data-cuenta="${esc(c.id)}">${T.verMovs}</button></div>`;
   }
   // v31: barras de gasto por día de esta semana (lunes a domingo); el día de más gasto lleva su monto.
   function semanaGastos(hoy) {
@@ -1214,6 +1303,8 @@
     const usadas = [...new Set(['USD'].concat(cuentasVivas().map(c => c.moneda)))].filter(m => m !== P());
     const paises = Object.keys(L.PAISES).sort((a, b) => T.paises[a].localeCompare(T.paises[b]));
     return `<h2 class="sub">${T.general}</h2><section class="tarjeta">
+        <label class="interruptor"><span>❄️ ${T.decoTemporada}</span><input type="checkbox" id="temporada" ${D.ajustes.temporada !== false ? 'checked' : ''}><i></i></label>
+        <label class="campo">${T.tuNombre}<input id="mi-nombre" maxlength="30" autocomplete="given-name" value="${esc(D.ajustes.nombre || '')}" placeholder="${T.tuNombreEj}"></label>
         <label class="campo">${T.pais}<select id="pais">${paises.map(p => `<option value="${p}" ${D.ajustes.pais === p ? 'selected' : ''}>${T.paises[p]} (${sim(L.PAISES[p])})</option>`).join('')}</select></label>
         ${usadas.map(m => `<label class="campo">${T.tasaDe(sim(m), sim(P()))}<input class="tasa" data-moneda="${m}" inputmode="decimal" autocomplete="off" value="${D.ajustes.tasas[m] || ''}" placeholder="0.00"></label>`).join('')}
         <button class="pildora ancho" data-accion="presupuesto">${T.presupuesto}</button>
@@ -2475,14 +2566,17 @@
   // v23: dedo presionado ~0.5 s sobre un movimiento → menú (Editar, Duplicar, Cambiar categoría, Borrar).
   let presion = null, sinClick = 0;
   const abrirMenuMov = el => { sinClick = Date.now(); presion = null; if (navigator.vibrate) navigator.vibrate(12); hojaMenuMov(D.movimientos.find(m => m.id === el.dataset.mov)); };
+  document.addEventListener('pointerdown', ev => { if (document.body.classList.contains('isla-abierta') && !ev.target.closest('.isla')) islaPlegar(0); }, true); // v41k: tocar fuera esconde la isla
   document.addEventListener('pointerdown', ev => {
+    const tot = !bloqueada && ev.target.closest('.pila .hero:not(.hero-cuenta)');
+    if (tot && !ev.target.closest('button')) { presion = { x: ev.clientX, y: ev.clientY, t: setTimeout(() => { sinClick = Date.now(); presion = null; if (navigator.vibrate) navigator.vibrate(12); hojaDebes(); }, 520) }; return; }
     const el = !bloqueada && ev.target.closest('.fila[data-mov]'); if (!el || ev.target.closest('[data-cambiar-cat]')) return;
     presion = { x: ev.clientX, y: ev.clientY, t: setTimeout(() => abrirMenuMov(el), 520) };
   });
   const soltar = () => { if (presion) { clearTimeout(presion.t); presion = null; } };
   document.addEventListener('pointerup', soltar); document.addEventListener('pointercancel', soltar); window.addEventListener('scroll', soltar, { passive: true });
   document.addEventListener('pointermove', ev => { if (presion && Math.hypot(ev.clientX - presion.x, ev.clientY - presion.y) > 10) soltar(); });
-  document.addEventListener('contextmenu', ev => { const el = ev.target.closest('.fila[data-mov]'); if (!el) return; ev.preventDefault(); if (Date.now() - sinClick > 800) { soltar(); abrirMenuMov(el); } });
+  document.addEventListener('contextmenu', ev => { if (ev.target.closest('.pila .hero:not(.hero-cuenta)')) { ev.preventDefault(); return; } const el = ev.target.closest('.fila[data-mov]'); if (!el) return; ev.preventDefault(); if (Date.now() - sinClick > 800) { soltar(); abrirMenuMov(el); } });
   // v25: el hero toma la altura de la página que se ve (si no, «Tu dinero» queda con un hueco del alto de «Este mes»).
   function altoHero(i) {
     const c = document.querySelector('[data-hero-pags]'); if (!c) return;
@@ -2590,7 +2684,12 @@
     else if (a === 'cab-editar') hojaCuenta(cuenta(filtroMovs.cuentaId));
     else if (a === 'cab-saldo') hojaSaldo(cuenta(filtroMovs.cuentaId));
     else if (a === 'cerrar-bandas') { bandasOcultas = true; document.querySelectorAll('.banda-caja').forEach(e => e.remove()); }
-    else if (a === 'pila-frente') { pilaFrente = el.dataset.id; el.classList.add('pila-sube'); setTimeout(pintar, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380); }
+    else if (a === 'isla' && !el.classList.contains('mini')) islaPlegar(0); // v41h: tocarla abierta la esconde al momento
+    else if (a === 'isla') { islaMini = false; el.classList.remove('mini', 'anima', 'feliz'); void el.offsetWidth; el.classList.add('feliz'); if (navigator.vibrate) navigator.vibrate(8); document.body.classList.add('isla-abierta'); islaPlegar(8000); }
+    else if (a === 'ver-debes') hojaDebes();
+    else if (a === 'pila-saldo') hojaSaldo(cuenta(el.dataset.id));
+    else if (a === 'pila-pagar') hojaPagarTarjeta(cuenta(el.dataset.id));
+    else if (a === 'pila-frente') { pilaFrente = el.dataset.id === TOTAL ? '' : el.dataset.id; el.classList.add('pila-sube'); setTimeout(pintar, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380); }
     else if (a === 'tema') { D.ajustes.tema = el.dataset.tema; D.ajustes.temaElegido = true; guardar(T.temaListo(T.temas[el.dataset.tema])); }
     else if (a === 'ir-encargos') ir('planes', 'encargos');
     else if (a === 'ir-calc') ir('calculadora');
@@ -2613,6 +2712,8 @@
       if (t.value.trim() && !v) return aviso(T.montoInvalido, true);
       if (v) D.ajustes.tasas[t.dataset.moneda] = v; else delete D.ajustes.tasas[t.dataset.moneda];
       guardar(T.guardado);
+    } else if (t.id === 'temporada') { D.ajustes.temporada = t.checked; guardar(); pintar();
+    } else if (t.id === 'mi-nombre') { D.ajustes.nombre = t.value.trim().slice(0, 30); guardar(T.guardado);
     } else if (t.id === 'pais') {
       const nueva = L.PAISES[t.value];
       if (nueva !== P() && !confirm(T.confirmarPais(sim(nueva)))) return pintar();

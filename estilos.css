@@ -1190,16 +1190,16 @@ details.plegable[open] > summary { margin-bottom: 10px; }
   --sup: rgb(20 40 66 / .55); --sup-fuerte: rgb(28 52 82 / .75); --sup-solida: #14283F; --borde: rgb(255 255 255 / .16);
   --acento: #8CC4FF; --oscuro: #CFE6FF; --sobre-oscuro: #0A1A2E; --verde: #5CE0A8; --b1: #1F4C80; --b2: #3A2A5A; --b3: #14406A; --b4: #0E2A44;
   --lila: #1E2E55; --durazno: #3A2C24; --menta: #163A34; --rosa: #3A2233; --hoja: #3E7BB8; }
-[data-tema="glass"] .tarjeta, [data-tema="glass"] .hero, [data-tema="glass"] .pila-c, [data-tema="glass"] .hoja-cuerpo {
+:is([data-tema="glass"], [data-navi]) .tarjeta, :is([data-tema="glass"], [data-navi]) .hero, :is([data-tema="glass"], [data-navi]) .pila-c, :is([data-tema="glass"], [data-navi]) .hoja-cuerpo {
   backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 12px 32px rgb(20 60 110 / .16); border: 1px solid var(--borde); }
-[data-tema="glass"][data-oscuro] .tarjeta, [data-tema="glass"][data-oscuro] .hero { box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 12px 32px rgb(0 0 0 / .35); }
-[data-tema="glass"] .hero { background: var(--hero); }
-[data-tema="glass"] .hero::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+:is([data-tema="glass"], [data-navi])[data-oscuro] .tarjeta, :is([data-tema="glass"], [data-navi])[data-oscuro] .hero { box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 12px 32px rgb(0 0 0 / .35); }
+:is([data-tema="glass"], [data-navi]) .hero { background: var(--hero); }
+:is([data-tema="glass"], [data-navi]) .hero::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: linear-gradient(120deg, rgb(255 255 255 / .35) 0%, rgb(255 255 255 / 0) 42%); }
-[data-tema="glass"] .fondo::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 15% 5%, var(--b1), transparent 48%), radial-gradient(circle at 95% 95%, var(--b2), transparent 46%), radial-gradient(circle at 80% 30%, var(--b3), transparent 40%); opacity: var(--b-op); }
-[data-tema="glass"] .barra { backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); background: var(--sup-fuerte); }
-[data-tema="glass"] .barra .fab { background: var(--marca); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 8px 20px rgb(40 100 190 / .35); }
+:is([data-tema="glass"], [data-navi]) .fondo::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 15% 5%, var(--b1), transparent 48%), radial-gradient(circle at 95% 95%, var(--b2), transparent 46%), radial-gradient(circle at 80% 30%, var(--b3), transparent 40%); opacity: var(--b-op); }
+:is([data-tema="glass"], [data-navi]) .barra { backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); background: var(--sup-fuerte); }
+:is([data-tema="glass"], [data-navi]) .barra .fab { background: var(--marca); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 8px 20px rgb(40 100 190 / .35); }
 
 /* v37: saludo de Inicio más pequeño (12 pt) */
 #titulo.saludo { font-size: 16px; line-height: 1.25; letter-spacing: 0; }
@@ -1213,3 +1213,255 @@ details.plegable[open] > summary { margin-bottom: 10px; }
 .pila-c.pila-sube { animation: pila-sube .38s cubic-bezier(.3,.7,.3,1) forwards; z-index: 5; }
 @keyframes pila-sube { 40% { transform: translateY(-34px) scale(1.03); } 100% { transform: translateY(18px) scale(1.04); opacity: .6; } }
 @media (prefers-reduced-motion: reduce) { .banda-caja, .pila-c.pila-sube { animation: none; } }
+/* v38: cada tarjeta de la pila lleva su color (no el de su lugar) y siempre se ven sus 4 últimos números */
+.pila .pila-c:not([data-dis]):not(.con-foto)[style*="--pc"] { background: var(--pc); }
+.pila-c .pc-n { display: flex; align-items: baseline; min-width: 0; }
+.pila-c .pc-n i { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pila-c .pc-n em { font-style: normal; flex: none; margin-left: 4px; font-variant-numeric: tabular-nums; }
+/* v39: la tarjeta del frente puede ser una cuenta (con su color) o el Total general */
+.hero.hero-cuenta { background: linear-gradient(150deg, var(--pc), color-mix(in srgb, var(--pc) 78%, #2B2140)); color: #1E1638; }
+.hero.hero-cuenta .hero-top small, .hero.hero-cuenta .hero-monto, .hero.hero-cuenta .em-fila span, .hero.hero-cuenta .em-fila b { color: #1E1638; text-shadow: none; }
+.hero.hero-cuenta .icono-btn { background: rgb(255 255 255 / .45); color: #1E1638; }
+.acciones-hero { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.acciones-hero .pildora { flex: 1; background: rgb(255 255 255 / .7); color: #1E1638; border: 0; }
+.hero .em-cuentas.tg { margin-top: 10px; }
+.pila .pila-c.pila-total { background: linear-gradient(150deg, #9C86F0, #8267E0); }
+.pila .pila-c.pila-total span, .pila .pila-c.pila-total b { color: #fff; }
+/* v40: «Lo que debes» como botón pequeño; tarjetas más compactas en el teléfono */
+.debe-boton { display: flex; gap: 10px; justify-content: space-between; align-items: center; width: 100%; padding: 14px 18px; border: 0; color: inherit; font: inherit; text-align: left; }
+.debe-boton span { font-weight: 650; } .debe-boton b { font-variant-numeric: tabular-nums; }
+.pila .hero { -webkit-touch-callout: none; user-select: none; }
+@media (max-width: 480px) {
+  .hero { padding: 15px 16px 12px; border-radius: 24px; }
+  .hero-monto { font-size: 2.05rem; margin: 0 0 6px; }
+  .hero .frase-inicio { font-size: .9rem; padding: 6px 12px; }
+  .pila-c { height: 52px; margin-bottom: -22px; border-radius: 20px 20px 0 0; font-size: .88rem; padding-top: 9px; }
+  .acciones-hero { margin-top: 10px; } .acciones-hero .pildora { padding: 9px 10px; font-size: .9rem; }
+}
+/* v41: isla flotante de Inicio (saludo, fecha y frase del día) */
+body.con-isla header > div:first-child { visibility: hidden; height: 0; overflow: hidden; }
+.isla { position: relative; display: flex; align-items: center; gap: 14px; margin: 0 auto 16px; padding: 12px 18px 12px 14px; max-width: 520px;
+  border-radius: 28px; color: #fff; background: #07070C; overflow: hidden; isolation: isolate;
+  box-shadow: 0 10px 30px rgb(20 10 60 / .28), inset 0 -10px 22px -10px rgb(120 80 255 / .55); }
+.isla::after { content: ''; position: absolute; inset: auto 0 0 0; height: 60%; z-index: -1;
+  background: linear-gradient(90deg, #11B5C9 0%, #2D5BFF 45%, #8A3FFC 100%); opacity: .55; filter: blur(14px); transform: translateY(45%); }
+.isla-ojos { flex: none; display: flex; gap: 7px; }
+.isla-ojos i { width: 11px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #9fd8ff; animation: isla-parpadeo 5s infinite; }
+.isla-txt { display: grid; min-width: 0; line-height: 1.25; }
+.isla-txt b { font-size: 1rem; font-weight: 750; }
+.isla .isla-txt small { display: block; font-size: .78rem; color: #B9C3E6; opacity: 1; text-transform: capitalize; }
+.isla-txt span { font-size: .82rem; margin-top: 3px; color: #D9CCFF; }
+@keyframes isla-parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.isla.anima { animation: isla-abre .9s cubic-bezier(.2,.9,.25,1.15) both; }
+.isla.anima .isla-txt > * { animation: isla-texto .5s ease both; }
+.isla.anima .isla-txt b { animation-delay: .55s; } .isla.anima .isla-txt small { animation-delay: .7s; } .isla.anima .isla-txt span { animation-delay: .9s; }
+.isla.anima .isla-ojos { animation: isla-mira 1.2s ease .2s both; }
+@keyframes isla-abre { 0% { max-width: 96px; opacity: 0; transform: translateY(-14px) scale(.9); } 35% { max-width: 96px; opacity: 1; transform: none; } 100% { max-width: 520px; } }
+@keyframes isla-texto { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes isla-mira { 0%, 100% { transform: none; } 30% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .isla, .isla *, .isla-ojos i { animation: none !important; } }
+.pista-debes { margin: -4px 4px 12px; font-size: .78rem; color: var(--sub); text-align: center; }
+/* v41b: los ojos van en el centro, arriba, y el texto centrado debajo (como la isla de la foto) */
+.isla { flex-direction: column; gap: 8px; padding: 14px 18px 16px; text-align: center; }
+.isla-txt { justify-items: center; }
+.isla-ojos { gap: 12px; animation: isla-mira 6s ease-in-out infinite; }
+.isla-ojos i { width: 13px; height: 20px; }
+.isla.anima .isla-ojos { animation: isla-mira 6s ease-in-out infinite; }
+@keyframes isla-mira { 0%, 20%, 100% { transform: none; } 30%, 42% { transform: translateX(-6px); } 55%, 67% { transform: translateX(6px); } 80% { transform: translateY(-2px); } }
+@keyframes isla-abre { 0% { max-height: 48px; max-width: 120px; opacity: 0; transform: translateY(-14px) scale(.9); } 35% { max-height: 48px; max-width: 120px; opacity: 1; transform: none; } 100% { max-height: 200px; max-width: 520px; } }
+/* v41c: la isla toma los colores del tema elegido */
+.isla { box-shadow: 0 10px 30px rgb(20 10 60 / .28), inset 0 -10px 22px -10px color-mix(in srgb, var(--acento) 60%, transparent); }
+.isla::after { background: var(--marca, linear-gradient(90deg, color-mix(in srgb, var(--acento) 55%, #11B5C9), var(--acento), color-mix(in srgb, var(--acento) 60%, #8A3FFC))); opacity: .75; }
+.isla-ojos i { box-shadow: 0 0 10px var(--acento), 0 0 2px #fff; }
+.isla-txt span { color: color-mix(in srgb, var(--acento) 35%, #fff); }
+/* v41d: la isla flota arriba de todo, centrada; luego se pliega en una rayita y al tocarla se abre */
+.isla { position: fixed; z-index: 60; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; width: min(92vw, 420px); margin: 0;
+  transform: translateX(-50%); cursor: pointer; transition: width .45s cubic-bezier(.2,.9,.25,1), max-height .45s ease, padding .45s ease, border-radius .45s ease; max-height: 200px; }
+.isla.anima { animation: isla-baja .8s cubic-bezier(.2,.9,.25,1.15) both; }
+@keyframes isla-baja { from { opacity: 0; transform: translate(-50%, -30px) scale(.85); } to { opacity: 1; transform: translateX(-50%); } }
+.isla.mini { width: 120px; max-height: 26px; padding: 6px 12px; border-radius: 16px; gap: 0; }
+.isla.mini .isla-txt { opacity: 0; height: 0; overflow: hidden; }
+.isla.mini .isla-ojos i { width: 7px; height: 11px; }
+.isla .isla-txt { transition: opacity .3s ease; }
+body.con-isla #vista { padding-top: 26px; }
+
+.isla.mini { width: 70px; max-height: 20px; padding: 4px 10px; top: calc(env(safe-area-inset-top, 0px) + 4px); }
+/* v41e: la isla usa el fondo de «Total general»; quitamos el negro y el brillo fijo */
+.isla::after { display: none; }
+.isla { box-shadow: 0 10px 28px color-mix(in srgb, var(--acento) 35%, transparent); }
+.isla .isla-txt small, .isla .isla-txt span { color: inherit; opacity: .85; }
+.isla-ojos i { background: currentColor; box-shadow: 0 0 8px color-mix(in srgb, currentColor 70%, transparent); }
+.isla { left: 50% !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+/* v41f: al abrirse la isla, Inicio baja y los botones de arriba se hacen a un lado (todo animado) */
+body.con-isla #vista { transition: padding-top .5s cubic-bezier(.2,.9,.25,1); }
+body.con-isla.isla-abierta #vista { padding-top: 128px; }
+header > :not(:first-child) { transition: transform .45s cubic-bezier(.2,.9,.25,1), opacity .3s ease; }
+body.con-isla.isla-abierta header > :not(:first-child) { transform: translateX(70px) scale(.8); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { body.con-isla #vista, header > * { transition: none; } }
+.hero .aviso-neg { margin: 6px 0 0; font-size: .8rem; line-height: 1.3; opacity: .9; }
+/* v41g: isla con transparencia (vidrio del color del tema) y viva: flota, brilla, mira, y se alegra al tocarla */
+.isla { background: transparent !important; backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid rgb(255 255 255 / .35); animation: isla-flota 4.5s ease-in-out infinite; }
+.isla::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--isla-bg, var(--acento)); opacity: .72; }
+.isla::after { display: block !important; content: ''; position: absolute; inset: 0; z-index: -1; filter: none; opacity: 1; transform: none; height: auto;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .35) 48%, transparent 66%); background-size: 250% 100%; animation: isla-brillo 5s ease-in-out infinite; }
+@keyframes isla-flota { 0%, 100% { translate: 0 0; } 50% { translate: 0 3px; } }
+@keyframes isla-brillo { 0%, 55% { background-position: 130% 0; } 100% { background-position: -120% 0; } }
+.isla-ojos i { transition: height .25s ease, border-radius .25s ease; }
+/* feliz: ojitos en ^ ^, saltito y unas chispas */
+.isla.feliz { animation: isla-salto .6s cubic-bezier(.3,1.6,.5,1), isla-flota 4.5s ease-in-out .6s infinite; }
+.isla.feliz .isla-ojos i { height: 8px; border-radius: 8px 8px 2px 2px; animation: none; transform: translateY(4px); }
+.isla.feliz .isla-ojos { animation: none; }
+.isla.feliz .isla-txt span::after { content: ' 💫'; display: inline-block; animation: isla-chispa 1.2s ease both; }
+@keyframes isla-salto { 0% { scale: 1; } 40% { scale: 1.06; } 100% { scale: 1; } }
+@keyframes isla-chispa { from { opacity: 0; transform: scale(.3) rotate(-40deg); } to { opacity: 1; transform: none; } }
+.isla.mini { animation: none; }
+@media (prefers-reduced-motion: reduce) { .isla, .isla::after, .isla.feliz { animation: none !important; } }
+.isla-nombre { font-style: normal; font-size: .92rem; font-weight: 650; margin-top: -1px; }
+/* v41j: cada tarjeta de la pila con su forma: diagonal, círculos, ondas, puntos o rayas */
+.pila-c[data-forma], .hero.hero-cuenta[data-forma] { background-color: var(--pc); }
+.pila .pila-c[data-forma="0"]:not(.con-foto), .hero.hero-cuenta[data-forma="0"] { background-image: linear-gradient(135deg, rgb(255 255 255 / .45), transparent 60%), linear-gradient(150deg, var(--pc), color-mix(in srgb, var(--pc) 75%, #6B4BD8)); }
+.pila .pila-c[data-forma="1"]:not(.con-foto), .hero.hero-cuenta[data-forma="1"] { background-image: radial-gradient(circle at 88% 20%, rgb(255 255 255 / .55) 0 18%, transparent 19%), radial-gradient(circle at 70% 120%, rgb(255 255 255 / .3) 0 35%, transparent 36%), linear-gradient(150deg, var(--pc), color-mix(in srgb, var(--pc) 78%, #E0567A)); }
+.pila .pila-c[data-forma="2"]:not(.con-foto), .hero.hero-cuenta[data-forma="2"] { background-image: radial-gradient(120% 60% at 50% 115%, rgb(255 255 255 / .45) 49%, transparent 50%), radial-gradient(120% 60% at 30% 135%, rgb(255 255 255 / .3) 49%, transparent 50%), linear-gradient(160deg, var(--pc), color-mix(in srgb, var(--pc) 75%, #1E8F7A)); }
+.pila .pila-c[data-forma="3"]:not(.con-foto), .hero.hero-cuenta[data-forma="3"] { background-image: radial-gradient(rgb(255 255 255 / .45) 1.5px, transparent 2px), linear-gradient(140deg, var(--pc), color-mix(in srgb, var(--pc) 75%, #3A6FD8)); background-size: 14px 14px, auto; }
+.pila .pila-c[data-forma="4"]:not(.con-foto), .hero.hero-cuenta[data-forma="4"] { background-image: repeating-linear-gradient(120deg, rgb(255 255 255 / .22) 0 10px, transparent 10px 22px), linear-gradient(150deg, var(--pc), color-mix(in srgb, var(--pc) 75%, #D9822B)); }
+.hero.hero-cuenta[data-forma="0"], .hero.hero-cuenta[data-forma="1"], .hero.hero-cuenta[data-forma="4"] { border-radius: 30px 30px 30px 12px; }
+.hero.hero-cuenta[data-forma="2"], .hero.hero-cuenta[data-forma="3"] { border-radius: 12px 30px 30px 30px; }
+/* v41k: los botones de arriba siguen usables aunque la isla esté abierta (al tocarlos la isla se esconde) */
+body.con-isla header { position: relative; z-index: 61; }
+body.con-isla.isla-abierta header > :not(:first-child) { pointer-events: auto; }
+/* v41l: 8 diseños nuevos de tarjeta (hechos con CSS, sin imágenes de internet) */
+[data-dis="marmol"] { --cc-bg: linear-gradient(115deg, transparent 38%, rgb(212 175 55 / .75) 40%, transparent 42%), linear-gradient(160deg, transparent 58%, rgb(150 150 160 / .35) 60%, transparent 63%), linear-gradient(70deg, transparent 20%, rgb(170 170 180 / .3) 22%, transparent 25%), linear-gradient(135deg, #FBFBFA, #E7E6E3 60%, #F6F5F2); }
+[data-dis="synthwave"] { --cc-bg: radial-gradient(circle at 55% 62%, #FFD36B 0 12%, #FF4FA3 13% 17%, transparent 18%), repeating-linear-gradient(0deg, rgb(255 80 220 / .45) 0 1px, transparent 1px 12px), linear-gradient(180deg, #2A0B4F, #5B1A8C 55%, #1A0633); }
+[data-dis="bioluz"] { --cc-bg: radial-gradient(120% 50% at 70% 100%, rgb(60 230 220 / .55) 0 30%, transparent 55%), radial-gradient(60% 40% at 20% 30%, rgb(40 160 255 / .35), transparent 70%), linear-gradient(150deg, #062A3A, #0A4D5E 55%, #04202D); }
+[data-dis="carbono"] { --cc-bg: linear-gradient(160deg, transparent 58%, #FF5A1F 60% 66%, transparent 67%), repeating-linear-gradient(45deg, #1d1d1f 0 6px, #2a2a2d 6px 12px), #18181a; }
+[data-dis="nebulosa"] { --cc-bg: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 70%, #fff, transparent), radial-gradient(1px 1px at 40% 80%, #fff, transparent), radial-gradient(60% 50% at 60% 50%, rgb(190 90 255 / .55), transparent 70%), linear-gradient(140deg, #120C3A, #2B1460 50%, #0B0A26); }
+[data-dis="botanica"] { --cc-bg: radial-gradient(circle at 85% 75%, rgb(212 175 90 / .5) 0 10%, transparent 11%), radial-gradient(circle at 78% 62%, transparent 0 14%, rgb(212 175 90 / .35) 15% 16%, transparent 17%), linear-gradient(150deg, #123A2C, #1E5440 55%, #0C2A20); }
+[data-dis="ondas"] { --cc-bg: repeating-linear-gradient(90deg, transparent 0 5px, rgb(170 120 255 / .55) 5px 7px), linear-gradient(180deg, transparent 38%, rgb(255 255 255 / .06) 50%, transparent 62%), linear-gradient(135deg, #1A1236, #2D1A52 60%, #120B28); --cc-size: 100% 46%, auto, auto; }
+[data-dis="boreal"] { --cc-bg: radial-gradient(80% 45% at 40% 30%, rgb(70 255 170 / .55), transparent 70%), radial-gradient(60% 40% at 75% 45%, rgb(120 90 255 / .4), transparent 70%), linear-gradient(170deg, #0B1E33, #0E2E3F 60%, #081624); }
+[data-dis="ondas"] { background-position: center; background-repeat: no-repeat; }
+.cc:is([data-dis="marmol"]) { color: #1B1530; text-shadow: none; }
+/* la tarjeta del frente con diseño: como tarjeta de verdad, con chip, contactless y un poco de vidrio */
+.hero.hero-real { background: var(--cc-bg) !important; background-size: var(--cc-size, auto) !important; color: #fff; isolation: isolate; border-radius: 22px !important; }
+.hero.hero-real::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, rgb(255 255 255 / .28), rgb(255 255 255 / 0) 40%, rgb(255 255 255 / .08) 70%, rgb(255 255 255 / 0)); backdrop-filter: blur(2px); }
+.hero.hero-real { box-shadow: 0 14px 34px rgb(0 0 0 / .28), inset 0 0 0 1px rgb(255 255 255 / .25); opacity: .97; }
+.hero.hero-real :is(.hero-top small, .hero-monto, .em-fila span, .em-fila b, .aviso-neg) { color: inherit; }
+.hero.hero-real:is([data-dis="marmol"], [data-dis="silver"], [data-dis="gold"], [data-dis="rosegold"], [data-dis="titanio"], [data-dis="holo"], [data-dis="menta"]) { color: #1B1530; }
+.real-chip { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; }
+.real-chip .nfc { font-weight: 800; letter-spacing: -2px; opacity: .8; transform: scaleY(1.3); }
+/* v42: Navidad — nieve, gorrito en la isla y tarjetas navideñas */
+#nieve { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
+#nieve i { position: absolute; top: -20px; left: var(--x); font-style: normal; color: #fff; opacity: .85; font-size: calc(14px * var(--s));
+  text-shadow: 0 0 6px rgb(160 200 255 / .9); animation: copo var(--d) linear var(--r) infinite; }
+@keyframes copo { 0% { transform: translate(0, -20px) rotate(0); } 50% { transform: translate(18px, 50vh) rotate(180deg); } 100% { transform: translate(-8px, 105vh) rotate(360deg); } }
+[data-oscuro="0"] #nieve i, :root:not([data-oscuro="1"]) #nieve i { color: #CFE3FF; text-shadow: 0 0 4px rgb(60 110 200 / .5); }
+body[data-temporada="navidad"] .isla-ojos { position: relative; }
+body[data-temporada="navidad"] .isla-ojos::before { content: ''; position: absolute; left: 50%; top: -13px; width: 30px; height: 15px; translate: -50% 0;
+  background: linear-gradient(#E53935, #B71C1C); border-radius: 16px 16px 2px 2px; box-shadow: 0 3px 0 #fff; rotate: -8deg; }
+body[data-temporada="navidad"] .isla-ojos::after { content: ''; position: absolute; right: -14px; top: -16px; width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+body[data-temporada="navidad"] .isla.mini .isla-ojos::before, body[data-temporada="navidad"] .isla.mini .isla-ojos::after { display: none; }
+body[data-temporada="navidad"] .isla { border-color: rgb(255 255 255 / .6); box-shadow: 0 10px 28px rgb(200 30 40 / .25), 0 0 0 2px rgb(46 160 90 / .35); }
+[data-dis="navidad"] { --cc-bg: radial-gradient(2px 2px at 15% 25%, #fff, transparent), radial-gradient(2px 2px at 65% 15%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 60%, #fff, transparent), radial-gradient(2px 2px at 35% 75%, #fff, transparent),
+  linear-gradient(90deg, transparent 47%, #F5C542 47% 53%, transparent 53%), linear-gradient(135deg, #B3121F, #7A0B14 60%, #C8202F); }
+[data-dis="nieve"] { --cc-bg: radial-gradient(3px 3px at 20% 30%, #fff, transparent), radial-gradient(2px 2px at 70% 20%, #fff, transparent), radial-gradient(3px 3px at 80% 70%, #fff, transparent), radial-gradient(2px 2px at 40% 85%, #fff, transparent),
+  radial-gradient(120% 60% at 50% 120%, #FFFFFF 40%, transparent 41%), linear-gradient(180deg, #8EC5FF, #D7ECFF 70%); }
+[data-dis="pino"] { --cc-bg: conic-gradient(from 150deg at 82% 30%, transparent 0 60deg, rgb(46 180 100 / .55) 60deg 0) , radial-gradient(circle at 82% 26%, #F5C542 0 4%, transparent 5%), radial-gradient(2px 2px at 30% 40%, #fff, transparent), radial-gradient(2px 2px at 55% 70%, #fff, transparent),
+  linear-gradient(150deg, #0E4D2C, #176B3D 55%, #0A3A22); }
+.cc[data-dis="nieve"], .hero.hero-real[data-dis="nieve"] { color: #12325A; text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { #nieve { display: none; } }
+/* v42b: más diseños de los ejemplos (hechos con CSS) */
+[data-dis="clasica"] { --cc-bg: linear-gradient(160deg, transparent 55%, rgb(255 255 255 / .14) 56% 70%, transparent 71%), linear-gradient(135deg, #1FA2FF, #1565D8 55%, #0B3D91); }
+[data-dis="neon"] { --cc-bg: linear-gradient(0deg, transparent 29%, rgb(54 224 255 / .8) 29% 30%, transparent 30%), linear-gradient(90deg, transparent 69%, rgb(192 75 255 / .8) 69% 70%, transparent 70%), radial-gradient(circle at 70% 30%, #36E0FF 0 4px, transparent 5px), radial-gradient(circle at 30% 70%, #C04BFF 0 4px, transparent 5px), linear-gradient(135deg, #160F35, #2A1660 60%, #0D0A24); }
+[data-dis="eco"] { --cc-bg: radial-gradient(40% 60% at 85% 20%, rgb(255 255 255 / .25), transparent 70%), radial-gradient(30% 40% at 15% 85%, rgb(40 90 50 / .35), transparent 70%), linear-gradient(135deg, #8DB596, #5E8B6A 60%, #4A7356); }
+[data-dis="viajes"] { --cc-bg: repeating-radial-gradient(circle at 30% 120%, transparent 0 14px, rgb(255 255 255 / .08) 14px 15px), radial-gradient(30% 25% at 30% 45%, rgb(200 160 120 / .25), transparent 70%), radial-gradient(25% 20% at 70% 40%, rgb(200 160 120 / .22), transparent 70%), linear-gradient(135deg, #1D2B45, #2C3E5E 60%, #162238); }
+[data-dis="cripto"] { --cc-bg: conic-gradient(from 30deg at 50% 50%, rgb(150 120 255 / .0), rgb(150 220 255 / .45), rgb(220 150 255 / .45), rgb(150 120 255 / 0) 120deg, transparent 0), radial-gradient(35% 45% at 50% 50%, rgb(200 180 255 / .5), transparent 70%), linear-gradient(135deg, #1B1640, #2E2266 60%, #120E30); }
+.cc[data-dis="eco"], .hero.hero-real[data-dis="eco"] { color: #fff; }
+/* v42c: 5 temas navideños (vidrio + tarjeta «Black Elite» + animación propia de cada uno) */
+:root[data-navi] { --letra-titulo: Georgia, "Times New Roman", serif; --letra: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --radio: 24px; --trazo: 2;
+  --sup2: rgb(255 255 255 / .1); --sup: rgb(255 255 255 / .14); --sup-fuerte: rgb(255 255 255 / .2); --borde: rgb(255 255 255 / .22); --sep: rgb(255 255 255 / .14);
+  --texto: #F7F3E8; --suave: rgb(247 243 232 / .75); --sobre-oscuro: #1A1A1F; --verde: #7BE3A0; --b-op: .7; --acento: #D4AF37; --oscuro: #D4AF37;
+  --marca: linear-gradient(135deg, #F3D57A, #B8902F); --lila: rgb(255 255 255 / .18); --durazno: rgb(255 255 255 / .18); --menta: rgb(255 255 255 / .18); --rosa: rgb(255 255 255 / .18);
+  --hero: linear-gradient(115deg, transparent 52%, rgb(212 175 55 / .55) 52.4%, transparent 53%), linear-gradient(140deg, transparent 63%, rgb(212 175 55 / .4) 63.3%, transparent 64%), linear-gradient(150deg, #2A2A30, #0C0C10 60%, #1E1E24);
+  --hero-texto: #fff; --hero-suave: rgb(255 255 255 / .8); --hero-caja: rgb(255 255 255 / .1); --hoja: #D4AF37; }
+:root[data-tema="nochenevada"] { --fondo: #5E7896; --sup-solida: #4A6280; --b1: #B9CCE0; --b2: #6E88A6; --b3: #DDE8F4; --b4: #fff; }
+:root[data-tema="bosque"] { --fondo: #12402C; --sup-solida: #163F2D; --b1: #2E7D55; --b2: #0B2A1D; --b3: #4FA374; --b4: #D4AF37; }
+:root[data-tema="rojovelero"] { --fondo: #6E1219; --sup-solida: #5A0E14; --b1: #B3242F; --b2: #3E070C; --b3: #D4AF37; --b4: #fff; }
+:root[data-tema="aurorainv"] { --fondo: #1D3550; --sup-solida: #1E3048; --b1: #1FB5A0; --b2: #4B2E8F; --b3: #2C7AC9; --b4: #6CF2C2; --acento: #6CF2C2; --marca: linear-gradient(135deg, #6CF2C2, #4B8BFF); }
+:root[data-tema="marfil"] { --fondo: #F6F1E6; --sup-solida: #FFFDF7; --texto: #2A2418; --suave: rgb(42 36 24 / .7); --sep: rgb(42 36 24 / .1);
+  --sup2: rgb(255 255 255 / .55); --sup: rgb(255 255 255 / .65); --sup-fuerte: rgb(255 255 255 / .85); --borde: rgb(184 144 47 / .25); --acento: #B8902F; --oscuro: #8C6B1F; --sobre-oscuro: #fff;
+  --b1: #FFFFFF; --b2: #EADFC6; --b3: #F9F3E3; --b4: #D4AF37; --b-op: .9; --verde: #2E7D55; }
+:root[data-navi] body { background: var(--fondo); }
+[data-navi] .hero:not(.hero-cuenta) { background: var(--hero) !important; color: #fff; border: 1px solid rgb(212 175 55 / .35); }
+[data-navi] .hero:not(.hero-cuenta)::after { content: 'BLACK\A ELITE'; white-space: pre; position: absolute; top: 18px; right: 58px; font: 600 .72rem/1.1 Georgia, serif; letter-spacing: .18em; color: #D4AF37; text-align: right; pointer-events: none; }
+/* animación de fondo de cada tema, en una capa encima del fondo y debajo de todo */
+[data-navi] .fondo::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+/* Bosque: luces bokeh doradas que prenden y apagan */
+[data-tema="bosque"] .fondo::after, [data-tema="rojovelero"] .fondo::after {
+  background: radial-gradient(circle at 12% 18%, rgb(255 214 120 / .7) 0 5px, transparent 14px), radial-gradient(circle at 85% 12%, rgb(255 214 120 / .6) 0 7px, transparent 18px),
+    radial-gradient(circle at 70% 40%, rgb(255 230 160 / .5) 0 4px, transparent 12px), radial-gradient(circle at 25% 60%, rgb(255 214 120 / .55) 0 6px, transparent 16px),
+    radial-gradient(circle at 90% 75%, rgb(255 230 160 / .6) 0 5px, transparent 14px), radial-gradient(circle at 40% 90%, rgb(255 214 120 / .5) 0 8px, transparent 20px);
+  animation: luces 3.2s ease-in-out infinite alternate; }
+[data-tema="bosque"] .fondo i:nth-child(4) { animation: luces 2.3s ease-in-out .8s infinite alternate; }
+@keyframes luces { 0% { opacity: .25; filter: blur(1px); } 50% { opacity: 1; } 100% { opacity: .45; filter: blur(2px); } }
+/* Rojo velero: destellos y estrellas doradas */
+[data-tema="rojovelero"] .fondo::after { background-size: 100% 100%; animation: destellos 2.6s steps(2) infinite, luces 4s ease-in-out infinite alternate; }
+@keyframes destellos { 50% { transform: scale(1.02); } }
+[data-tema="rojovelero"] .fondo::before { content: '✦  ✧     ✦\A    ✧   ✦   ✧\A ✦      ✧'; white-space: pre; position: absolute; inset: 8% 6%; color: #F3D57A; font-size: 22px; line-height: 3.2; letter-spacing: .6em;
+  text-shadow: 0 0 10px #F3D57A; animation: luces 1.8s ease-in-out infinite alternate; opacity: .8; }
+/* Aurora invernal: aurora boreal en movimiento */
+[data-tema="aurorainv"] .fondo::after { inset: -20% -40%; background: linear-gradient(115deg, transparent 20%, rgb(80 255 190 / .45) 35%, rgb(90 170 255 / .35) 50%, rgb(170 100 255 / .45) 65%, transparent 80%);
+  filter: blur(40px); animation: aurora 9s ease-in-out infinite alternate; }
+@keyframes aurora { 0% { transform: translateX(-12%) skewY(-6deg); opacity: .6; } 50% { transform: translateX(6%) skewY(4deg); opacity: 1; } 100% { transform: translateX(14%) skewY(-3deg); opacity: .7; } }
+/* Marfil polar: brillo sutil que pasa */
+[data-tema="marfil"] .fondo::after { background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .7) 48%, rgb(212 175 55 / .15) 52%, transparent 65%); background-size: 300% 100%; animation: brillo-marfil 6s ease-in-out infinite; }
+@keyframes brillo-marfil { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+[data-tema="marfil"] #nieve i { color: #E6EEF8; text-shadow: 0 0 3px rgb(120 140 170 / .6); font-size: calc(10px * var(--s)); }
+[data-tema="marfil"] .hero:not(.hero-cuenta) { border-color: rgb(212 175 55 / .6); }
+/* Noche nevada: la nieve es su animación (más copos) */
+[data-tema="nochenevada"] #nieve i { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { [data-navi] .fondo::after, [data-navi] .fondo::before { animation: none !important; } }
+/* v42d: más parecido a la foto: fondos suaves, pila metálica (azul, oro, plata) y Black Elite con chip, contactless y copo */
+:root[data-tema="bosque"] { --b4: #2E7D55; --b3: #1E5A3F; }
+:root[data-tema="rojovelero"] { --b3: #8E1B24; }
+:root[data-tema="nochenevada"] { --fondo: #7F98B3; --b1: #C9D8E8; --b2: #8DA6C1; --b3: #E9F0F7; }
+[data-navi] .fondo i { filter: blur(110px); }
+[data-navi] .pila .pila-c:not(.con-foto):not(.pila-total) { color: #1B1530; border: 1px solid rgb(255 255 255 / .45); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6); }
+[data-navi] .pila .pila-c:not(.con-foto):not(.pila-total):nth-last-child(n) { background: linear-gradient(120deg, #DDE3EA, #AEB7C3 45%, #F2F4F7 60%, #9DA7B4); }
+[data-navi] .pila .pila-c:not(.con-foto):not(.pila-total):nth-child(2) { background: linear-gradient(120deg, #F6E3A8, #D2AE52 45%, #F8E6B0 60%, #B98F35); }
+[data-navi] .pila .pila-c:not(.con-foto):not(.pila-total):nth-child(1) { background: linear-gradient(120deg, #6FA8E8, #2F6FC4 50%, #8EBDF2 65%, #2A5FA8); color: #fff; }
+[data-navi] .pila .pila-c:nth-child(1) :is(span, b, i, em) { color: inherit; }
+[data-navi] .pila .pila-c.pila-total { background: linear-gradient(150deg, #2A2A30, #0C0C10); color: #fff; }
+[data-navi] .hero:not(.hero-cuenta) .hero-pag:first-child { position: relative; }
+[data-navi] .hero:not(.hero-cuenta) .hero-pag:first-child::after { content: '❄'; position: absolute; right: 4px; bottom: 6px; color: #D4AF37; font-size: 20px; opacity: .9; }
+[data-navi] .hero:not(.hero-cuenta) .hero-pag:first-child::before { content: ''; position: absolute; right: 8px; top: 56px; width: 34px; height: 26px; border-radius: 6px;
+  background: linear-gradient(135deg, #F7E2A4, #C9A24A 55%, #F2D88E); box-shadow: inset 0 0 0 1px rgb(90 60 10 / .3); }
+[data-navi] .tarjeta { border: 1px solid var(--borde); }
+/* ramitas de pino arriba en Bosque, como la foto */
+[data-tema="bosque"] .fondo::before { content: ''; position: absolute; top: -30px; right: -40px; width: 240px; height: 200px; opacity: .55;
+  background: repeating-conic-gradient(from 200deg at 100% 0, #0B3A22 0 3deg, transparent 3deg 9deg); -webkit-mask: radial-gradient(circle at 100% 0, #000 40%, transparent 72%); mask: radial-gradient(circle at 100% 0, #000 40%, transparent 72%); }
+/* v42e: limpieza: sin rayas de pino ni manchas; fondo como en la foto */
+[data-tema="bosque"] .fondo::before { display: none; }
+[data-navi] .fondo i { display: none; }
+[data-tema="nochenevada"] .fondo { background: linear-gradient(180deg, #9FB4CA, #6E88A6 55%, #56708E); }
+[data-tema="bosque"] .fondo { background: radial-gradient(120% 60% at 80% 0%, #2F7A55, transparent 60%), linear-gradient(180deg, #1F5A3F, #0F3826 60%, #0A2A1C); }
+[data-tema="rojovelero"] .fondo { background: radial-gradient(120% 60% at 50% 0%, #B3242F, transparent 60%), linear-gradient(180deg, #8E1B24, #5C0D14 60%, #420910); }
+[data-tema="aurorainv"] .fondo { background: linear-gradient(180deg, #1A5A6E, #24396A 50%, #3A2A6E); }
+[data-tema="marfil"] .fondo { background: linear-gradient(180deg, #FFFDF8, #F3ECDC); }
+[data-navi] .fondo { position: fixed; }
+[data-navi]:not([data-tema="marfil"]) .tarjeta { background: rgb(255 255 255 / .1); }
+[data-tema="bosque"] .fondo::after { opacity: .6; }
+/* v42f: cada tema navideño con su toque (como la foto) */
+[data-tema="aurorainv"] .fondo::after { inset: -10% -30% 40% -30%; background: radial-gradient(40% 60% at 30% 40%, rgb(90 255 180 / .75), transparent 70%), radial-gradient(35% 50% at 65% 30%, rgb(120 120 255 / .6), transparent 70%), radial-gradient(30% 45% at 85% 55%, rgb(200 110 255 / .55), transparent 70%); filter: blur(30px); }
+[data-tema="nochenevada"] .fondo::after { background: radial-gradient(circle at 15% 12%, rgb(255 255 255 / .5) 0 2px, transparent 3px), radial-gradient(circle at 82% 30%, rgb(255 255 255 / .4) 0 2px, transparent 3px); }
+[data-tema="nochenevada"] .fondo::before { content: '❄        ❅\A\A   ❆              ❄\A\A           ❅'; white-space: pre; position: absolute; inset: 6% 8%; color: rgb(255 255 255 / .35); font-size: 26px; line-height: 2.4; }
+[data-tema="rojovelero"] .tarjeta { background: rgb(255 255 255 / .09); border-color: rgb(212 175 55 / .25); }
+[data-tema="marfil"] .tarjeta { background: rgb(255 255 255 / .75); }
+[data-tema="marfil"] .fondo::before { content: '❄        ❅\A\A   ❆              ❄'; white-space: pre; position: absolute; inset: 6% 8%; color: rgb(184 144 47 / .22); font-size: 26px; line-height: 2.4; }
+[data-tema="marfil"] .barra { background: rgb(255 255 255 / .8); }
+[data-tema="marfil"] .isla { color: #fff; }
+.isla { z-index: 62; } /* v42g: por encima de la cabecera, si no el toque no le llega */
+:root[data-tema="marfil"] { --acento: #7A5C14; --oscuro: #7A5C14; }
+/* v42h: Noche nevada un poco más oscura para que la letra se lea bien (contraste AA) */
+:root[data-tema="nochenevada"] { --fondo: #34495F; --sup-solida: #2B3D52; --suave: rgb(247 243 232 / .85); }
+[data-tema="nochenevada"] .fondo { background: linear-gradient(180deg, #6E87A2, #4A6380 45%, #34495F); }
+:root[data-tema="nochenevada"] { --acento: #E6C35A; }

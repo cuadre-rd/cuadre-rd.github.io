@@ -18,7 +18,7 @@
   // credito y deuda llevan saldo negativo (lo que se debe); porCobrar y sam, positivo (lo que te deben o pusiste).
   const TIPOS_CUENTA = ['diaria', 'ahorro', 'inversion', 'credito', 'deuda', 'porCobrar', 'sam'];
   // Diseños y redes de la tarjeta de crédito (v23). Solo cambian cómo se ve.
-  const DISENOS_CC = ['aurora', 'lavanda', 'atardecer', 'oceano', 'menta', 'black', 'silver', 'gold', 'rosegold', 'titanio', 'holo', 'medianoche'];
+  const DISENOS_CC = ['aurora', 'lavanda', 'atardecer', 'oceano', 'menta', 'black', 'silver', 'gold', 'rosegold', 'titanio', 'holo', 'medianoche', 'marmol', 'synthwave', 'bioluz', 'carbono', 'nebulosa', 'botanica', 'ondas', 'boreal', 'navidad', 'nieve', 'pino', 'clasica', 'neon', 'eco', 'viajes', 'cripto'];
   const REDES_CC = ['visa', 'mastercard', 'amex', 'discover', 'otra'];
   const CON_QUIEN = ['solo', 'pareja', 'amigos', 'familia', 'trabajo'];
 
