@@ -545,6 +545,7 @@
     document.body.classList.toggle('con-isla', tab === 'inicio' && !!cuentasVivas().length);
     // v42: decoración de temporada (Navidad: 1 dic a 6 ene): nieve cayendo, isla con gorrito y frases navideñas
     const temp = temporada(); document.body.dataset.temporada = temp;
+    const fav = document.querySelector('link[rel="icon"]'); if (fav) fav.href = new Date().getMonth() === 11 || (new Date().getMonth() === 0 && new Date().getDate() <= 6) ? 'icon-navidad-192.png' : 'icon-192.png'; // ícono con gorrito solo en temporada
     if (temp && !document.getElementById('nieve') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const n = document.createElement('div'); n.id = 'nieve'; n.setAttribute('aria-hidden', 'true');
       n.innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${6 + (i * 7) % 9}s;--r:${-(i * 1.3) % 12}s;--s:${0.5 + ((i * 13) % 10) / 10}">${'❄❅❆•'[i % 4]}</i>`).join('');
@@ -2566,7 +2567,7 @@
   // v23: dedo presionado ~0.5 s sobre un movimiento → menú (Editar, Duplicar, Cambiar categoría, Borrar).
   let presion = null, sinClick = 0;
   const abrirMenuMov = el => { sinClick = Date.now(); presion = null; if (navigator.vibrate) navigator.vibrate(12); hojaMenuMov(D.movimientos.find(m => m.id === el.dataset.mov)); };
-  document.addEventListener('pointerdown', ev => { if (document.body.classList.contains('isla-abierta') && !ev.target.closest('.isla')) islaPlegar(0); }, true); // v41k: tocar fuera esconde la isla
+  document.addEventListener('pointerdown', ev => { if (document.body.classList.contains('isla-abierta') && !ev.target.closest('.isla')) islaPlegar(450); }, true); // espera: si la pantalla se mueve antes del clic, el toque cae en otro lado // v41k: tocar fuera esconde la isla
   document.addEventListener('pointerdown', ev => {
     const tot = !bloqueada && ev.target.closest('.pila .hero:not(.hero-cuenta)');
     if (tot && !ev.target.closest('button')) { presion = { x: ev.clientX, y: ev.clientY, t: setTimeout(() => { sinClick = Date.now(); presion = null; if (navigator.vibrate) navigator.vibrate(12); hojaDebes(); }, 520) }; return; }

@@ -1465,3 +1465,7 @@ body[data-temporada="navidad"] .isla { border-color: rgb(255 255 255 / .6); box-
 :root[data-tema="nochenevada"] { --fondo: #34495F; --sup-solida: #2B3D52; --suave: rgb(247 243 232 / .85); }
 [data-tema="nochenevada"] .fondo { background: linear-gradient(180deg, #6E87A2, #4A6380 45%, #34495F); }
 :root[data-tema="nochenevada"] { --acento: #E6C35A; }
+/* v42i: la rayita (isla plegada) va a la izquierda, donde estaba el saludo, y las tarjetas suben */
+.isla.mini { left: 16px !important; transform: none; translate: 0 0; }
+.isla.mini.anima, .isla.mini.feliz { transform: none; }
+body.con-isla #vista { padding-top: 4px; }
