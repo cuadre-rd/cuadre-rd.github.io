@@ -2,7 +2,7 @@
 // Las secciones Planes y Calculadora están en secciones.js (reciben el contexto W).
 (function () {
   'use strict';
-  const APP_VERSION = '36';
+  const APP_VERSION = '37';
   const L = window.Logica, T = window.T, G = window.Graficas, B = window.Boveda, PL = window.Planes, PR = window.Prestamos, S = window.Sistema, CS = window.Consejos;
   const $ = s => document.querySelector(s);
   // v23: en Chrome de Android la página se achica con el teclado (así Guardar queda visible). Safari no conoce la clave y la marca como error.
@@ -331,11 +331,18 @@
       <div class="acciones uno"><button type="button" class="pildora oscura" data-cerrar>${T.entendido}</button></div>`, () => {}, { sinAcciones: true });
   }
   // Respaldo: 7 días en la app instalada; en el navegador sin instalar, a los 3 días y con un aviso más fuerte.
+  // v37: los avisos amarillos se quitan solos a los 5 s, o con la ✕ (vuelven al abrir la app otra vez).
+  let bandasOcultas = false, timerBandas = 0;
+  function bandaCerrable(html) {
+    if (bandasOcultas || !html) return '';
+    if (!timerBandas) timerBandas = setTimeout(() => { bandasOcultas = true; document.querySelectorAll('.banda-caja').forEach(e => e.remove()); }, 5000);
+    return `<div class="banda-caja">${html}<button type="button" class="banda-x" data-accion="cerrar-bandas" aria-label="${T.cerrar}">✕</button></div>`;
+  }
   function avisoRespaldo() {
     const u = D.ajustes.ultimoRespaldo, suelta = webSuelta();
     const viejo = suelta && D.movimientos.some(m => !m.borrado) && (!u || L.diasEntre(u.slice(0, 10), L.hoy()) >= 3);
     if (!L.necesitaRespaldo(D) && !viejo) return '';
-    return `<button class="banda ${suelta ? 'fuerte' : ''}" data-tab-ir="ajustes">⚠️ ${suelta ? T.avisoRespaldoWeb : T.avisoRespaldo}</button>`;
+    return bandaCerrable(`<button class="banda ${suelta ? 'fuerte' : ''}" data-tab-ir="ajustes">⚠️ ${suelta ? T.avisoRespaldoWeb : T.avisoRespaldo}</button>`);
   }
   // La versión nueva se aplica de una vez (Android e iPhone): enseguida si no hay un formulario abierto;
   // si lo hay, al salir de la app (el borrador ya quedó guardado) o al tocar el aviso. Después se recarga y migrar() corre igual.
@@ -363,7 +370,7 @@
   function bandaMembresia() {
     const m = membresia();
     if (m.admin || (!m.vencida && m.dias > 15)) return '';
-    return `<button class="banda ${m.vencida ? 'fuerte' : ''}" data-accion="planes">${m.vencida ? T.mVencida : T.mVenceEn(m.dias, m.plan === 'prueba')}</button>`;
+    return bandaCerrable(`<button class="banda ${m.vencida ? 'fuerte' : ''}" data-accion="planes">${m.vencida ? T.mVencida : T.mVenceEn(m.dias, m.plan === 'prueba')}</button>`);
   }
   const estadoMembresia = m => T.mEstado(T.mPlan[m.plan] || m.plan, m.dias, new Date(m.vence).toLocaleDateString('es-DO', { day: 'numeric', month: 'long', year: 'numeric' }));
   function hojaPlanes() {
@@ -522,6 +529,7 @@
     const h = new Date().getHours();
     $('#fecha').textContent = new Date().toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long' });
     $('#titulo').textContent = tab === 'inicio' ? T.saludos[Math.floor(h / 6)] : T[tab];
+    $('#titulo').classList.toggle('saludo', tab === 'inicio');
     if (tab === 'movimientos') tab = 'cartera';
     const vistas = { inicio: vInicio, analisis: vAnalisis, cuentas: vCuentas, ajustes: vAjustes, planes: X.vPlanes, calculadora: X.vCalculadora, cartera: vCartera };
     const v = $('#vista'); v.innerHTML = (swEspera ? `<button class="banda nueva" data-accion="actualizar">🔄 ${T.versionNueva}</button>` : '') + (vistas[tab] || vInicio)();
@@ -707,6 +715,16 @@
       <section class="tarjeta mis-gastos"><div><small>${T.misGastosMes(mesLargo(r.mes))}</small><b class="mg-monto">${din(r.gastos)}</b>
         <small class="${pr.limite ? L.nivel(pr.pct) : ''}">${pr.limite ? T.pctPres(Math.round(pr.pct * 100)) : T.sinPresCorto}</small></div>
         <button class="mg-mas" data-accion="gasto" aria-label="${T.gasto}">${ico('mas')}</button></section>
+      ${semanaGastos(hoy)}
+      <div class="sub-fila"><h2 class="sub">${T.ultimos}</h2><button class="enlace" data-accion="ver-movs">${T.verTodo}</button></div>
+      ${movs.length ? `<ul class="lista">${movs.map(filaMov).join('')}</ul>` : `<p class="nota centro">${T.sinMovs}</p>`}`;
+  }
+
+  // v37: lo del mes (recibido/gastado, atajos, tarjetas, presupuesto y gastos por categoría) vive en Cartera; Inicio queda limpio.
+  function resumenMes() {
+    const hoy = L.hoy(), r = L.resumen(D, hoy), rit = L.ritmoMes(D, hoy), pr = L.presupuesto(D, r.mes);
+    const restantes = rit.dias - rit.pasados + 1, queda = pr.limite - pr.usado;
+    return `
       <div class="hero-mes">
         <div class="tarjeta"><small>${ico('abajo')} ${T.recibido}</small><b>${din(r.ingresos)}</b><button class="pildora clara" data-accion="ingreso">${T.ingreso}</button></div>
         <div class="tarjeta"><small>${ico('arriba')} ${T.gastado}</small><b>${din(r.gastos)}</b><button class="pildora oscura" data-accion="gasto">${T.gasto}</button></div>
@@ -726,20 +744,20 @@
             <button class="pildora oscura" data-accion="presupuesto">${T.crearPresupuesto}</button></div>`}
       </section>
       ${tarjetaGastos(r.mes)}
-      ${semanaGastos(hoy)}
-      <div class="sub-fila"><h2 class="sub">${T.ultimos}</h2><button class="enlace" data-accion="ver-movs">${T.verTodo}</button></div>
-      ${movs.length ? `<ul class="lista">${movs.map(filaMov).join('')}</ul>` : `<p class="nota centro">${T.sinMovs}</p>`}`;
+`;
   }
-
   const mesLargo = m => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1).toLocaleDateString('es-DO', { month: 'long' });
   // v31: dos cuentas asomadas detrás de «Tu dinero» (las que tienen foto primero, luego tarjetas y las de más saldo). Tocar abre la cuenta.
+  let pilaFrente = '';
   function pilaCuentas() {
     const val = c => Math.abs(L.aPrincipal(D, L.saldoCuenta(D, c.id), c.moneda) || 0);
     const cs = cuentasVivas().filter(c => !c.parDe && !c.castigado && ['diaria', 'ahorro', 'inversion', 'credito'].includes(c.tipo))
       .sort((a, b) => (!!b.fondo - !!a.fondo) || ((b.tipo === 'credito') - (a.tipo === 'credito')) || val(b) - val(a)).slice(0, 2).reverse();
+    const k = cs.findIndex(c => c.id === pilaFrente); if (k >= 0) cs.push(...cs.splice(k, 1)); // la elegida va al frente
     return cs.map((c, i) => {
       const s = L.saldoCuenta(D, c.id), tc = c.tipo === 'credito';
-      return `<button class="pila-c" style="--i:${i + 2 - cs.length}" data-cuenta="${esc(c.id)}" ${c.diseno ? `data-dis="${c.diseno}"` : ''}${attrFondo(c)}>
+      const frente = i === cs.length - 1; // la de atrás pasa al frente; la de alante abre la cuenta
+      return `<button class="pila-c" style="--i:${i + 2 - cs.length}" ${frente ? `data-cuenta="${esc(c.id)}"` : `data-accion="pila-frente" data-id="${esc(c.id)}" aria-label="${T.pasarAlFrente(esc(c.banco || c.nombre))}"`} ${c.diseno ? `data-dis="${c.diseno}"` : ''}${attrFondo(c)}>
         <span>${c.icono} ${esc(c.banco || c.nombre)}${c.ultimos4 ? ` ··${esc(c.ultimos4)}` : ''}</span><b>${tc && s < 0 ? T.debes + ' ' : ''}${din(tc ? Math.abs(s) : s, c.moneda)}</b></button>`;
     }).join('');
   }
@@ -1109,7 +1127,7 @@
     let saldo = L.dinero(D).total, mon = P(), debe = false, par = null;
     if (c) { const s = L.saldoCuenta(D, c.id); mon = c.moneda; par = pareja(c); debe = c.tipo === 'credito' && s < 0; saldo = c.tipo === 'credito' ? Math.abs(s) : s; }
     const filtrando = f.tipo !== 'todos' || f.cat;
-    return `<section class="tarjeta cartera-top">
+    return `${c ? '' : resumenMes()}<section class="tarjeta cartera-top">
         <div class="cartera-fila"><label class="selector-cartera">${c ? c.icono : '👛'}<select id="cartera-sel" aria-label="${T.elegirCartera}">
           <option value="">${T.todasCuentas}</option>${vis.map(x => `<option value="${esc(x.id)}" ${c && c.id === x.id ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select><span aria-hidden="true">▾</span></label>
           <button class="icono-btn lupa" data-accion="buscar" aria-label="${T.buscar}" aria-pressed="${!!(f.buscar || f.texto)}">🔎</button></div>
@@ -2571,6 +2589,8 @@
     else if (a === 'cab-pagar') hojaPagarTarjeta(cuenta(filtroMovs.cuentaId));
     else if (a === 'cab-editar') hojaCuenta(cuenta(filtroMovs.cuentaId));
     else if (a === 'cab-saldo') hojaSaldo(cuenta(filtroMovs.cuentaId));
+    else if (a === 'cerrar-bandas') { bandasOcultas = true; document.querySelectorAll('.banda-caja').forEach(e => e.remove()); }
+    else if (a === 'pila-frente') { pilaFrente = el.dataset.id; el.classList.add('pila-sube'); setTimeout(pintar, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380); }
     else if (a === 'tema') { D.ajustes.tema = el.dataset.tema; D.ajustes.temaElegido = true; guardar(T.temaListo(T.temas[el.dataset.tema])); }
     else if (a === 'ir-encargos') ir('planes', 'encargos');
     else if (a === 'ir-calc') ir('calculadora');
