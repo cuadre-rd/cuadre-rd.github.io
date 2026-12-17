@@ -16,6 +16,8 @@ window.T = {
   tuNombre: 'Tu nombre (para saludarte)', tuNombreEj: 'Ej.: Ana',
   decoTemporada: 'Decoración de temporada (nieve en Navidad)',
   frasesNavidad: ['Este año, regala sin endeudarte: el mejor regalo es la tranquilidad.', 'Haz tu lista de regalos y ponle un tope antes de salir.', 'La doble sueldo es una bendición: separa una parte para enero.', 'Compartir en familia no tiene precio. ¡Felices fiestas!', 'Empieza el año nuevo con una meta de ahorro.', 'Cuadra tus cuartos para que la cena de Nochebuena no te cuadre a ti.', 'Que tu mejor regalo sea llegar a enero sin deudas.'],
+  nuevaCatOSub: 'Nueva categoría o subcategoría…',
+  sinDiseno: 'Sin diseño',
   pistaDebes: 'Deja el dedo sobre «Total general» para ver lo que debes.',
   frasesDia: ['Cada peso anotado es un paso hacia tu tranquilidad.', 'Ahorrar poco cada día también es ahorrar.', 'Hoy es buen día para revisar en qué se va tu dinero.', 'No se trata de ganar más, sino de cuidar lo que tienes.', 'Pagar a tiempo es pagarte paz a ti mismo.', 'Tu yo del futuro te agradece lo que hoy no gastas.', 'Un presupuesto no te limita: te da libertad.', 'Las deudas pequeñas se pagan primero y dan impulso.', 'Antes de comprar, pregúntate: ¿lo necesito o lo quiero?', 'Tu fondo de emergencia es tu mejor seguro.', 'Constancia le gana a cantidad.', 'Celebra cada meta, por pequeña que sea.', 'El dinero que no ves es el que más se escapa: anótalo.', 'Vas mejor de lo que crees. Sigue así.'],
   pasarAlFrente: n => `Pasar ${n} al frente`, totalGeneral: 'Total general', debesTodo: 'Debes en tarjetas y préstamos', faltaPagarMes: 'Te falta pagar este mes',

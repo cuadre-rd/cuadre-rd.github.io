@@ -1469,3 +1469,24 @@ body[data-temporada="navidad"] .isla { border-color: rgb(255 255 255 / .6); box-
 .isla.mini { left: 16px !important; transform: none; translate: 0 0; }
 .isla.mini.anima, .isla.mini.feliz { transform: none; }
 body.con-isla #vista { padding-top: 4px; }
+/* v42j: en los temas navideños oscuros, las listas desplegables y los campos se ven oscuros con letra clara */
+:root[data-navi]:not([data-tema="marfil"]) { color-scheme: dark; }
+:root[data-tema="marfil"] { color-scheme: light; }
+[data-navi] select option, [data-navi] select optgroup { background: var(--sup-solida); color: var(--texto); }
+[data-navi] :is(input, select, textarea) { color: var(--texto); }
+/* v42k: montos negativos y positivos legibles en los temas navideños (claro y oscuro) */
+:root[data-navi], :root[data-navi][data-oscuro] { --neg: #FF9C96; --pos: #8BE8A8; }
+:root[data-tema="marfil"], :root[data-tema="marfil"][data-oscuro] { --neg: #B3261E; --pos: #1E7A45; }
+/* v42l: revisión de contraste en los temas navideños */
+select option, select optgroup { background: var(--sup-solida); color: var(--texto); }
+:root[data-navi], :root[data-navi][data-oscuro] { --amarillo: #FFD36B; --rojo: #FF9C96; --verde: #8BE8A8; }
+:root[data-tema="marfil"], :root[data-tema="marfil"][data-oscuro] { --amarillo: #8A5A00; --rojo: #B3261E; --verde: #1E7A45; }
+[data-navi] .estado-justo { color: var(--amarillo); }
+[data-navi] .alcanza.rojo .total b { color: var(--rojo); } [data-navi] .alcanza.amarillo .total b { color: var(--amarillo); } [data-navi] .alcanza.verde .total b { color: var(--verde); }
+[data-navi] .hecha .m-ico { color: #0B2A1D; }
+[data-tema="marfil"] .hecha .m-ico { color: #fff; }
+/* v42n: el diseño elegido para una tarjeta también se ve en la pila de Inicio (antes solo en Cartera) */
+.pila .pila-c[data-dis]:not(.con-foto) { background: var(--cc-bg) !important; background-size: var(--cc-size, cover) !important; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
+.pila .pila-c[data-dis]:not(.con-foto) :is(span, b, i, em) { color: inherit; }
+.pila .pila-c:is([data-dis="marmol"], [data-dis="silver"], [data-dis="gold"], [data-dis="rosegold"], [data-dis="titanio"], [data-dis="holo"], [data-dis="menta"], [data-dis="nieve"], [data-dis="lavanda"], [data-dis="atardecer"]) { color: #1B1530 !important; text-shadow: none; }
+.cc-mini.sin-dis { display: grid !important; place-items: center; background: var(--sup2) !important; color: var(--suave); font-weight: 700; }

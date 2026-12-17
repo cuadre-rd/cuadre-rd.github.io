@@ -531,9 +531,27 @@
   mqOscuro.addEventListener('change', () => aplicarTema());
 
   // ---------- pantallas ----------
+  // v42m: historial de pantallas (Inicio → Cartera → Planes › Pagos fijos…); «atrás» vuelve por el mismo camino.
+  const historial = []; let pantallaAnt = null, volviendo = false;
+  const pantalla = () => ({ tab: tab === 'movimientos' ? 'cartera' : tab, sub: (() => { try { return X.subActual(); } catch (e) { return ''; } })(), cuentaId: filtroMovs.cuentaId || '', y: window.scrollY });
+  const clave = p => p.tab + '|' + (p.tab === 'planes' ? p.sub : '') + '|' + (p.tab === 'cartera' ? p.cuentaId : '');
+  function anotarPantalla() {
+    const p = pantalla();
+    if (pantallaAnt && !volviendo && clave(p) !== clave(pantallaAnt)) {
+      historial.push(pantallaAnt); if (historial.length > 30) historial.shift();
+      try { history.pushState({ cuadre: historial.length }, ''); } catch (e) { /* sin historial del navegador */ }
+    }
+    pantallaAnt = p; volviendo = false;
+  }
+  function volverPantalla() {
+    const p = historial.pop(); if (!p) return false;
+    volviendo = true; tab = p.tab; filtroMovs.cuentaId = p.cuentaId; if (p.tab === 'planes') X.irA(p.sub);
+    pintar(); requestAnimationFrame(() => window.scrollTo(0, p.y || 0)); return true;
+  }
   function pintar() {
     aplicarTema();
     if (bloqueada) return;
+    queueMicrotask(anotarPantalla);
     const enNav = tab === 'cuentas' || tab === 'movimientos' ? 'cartera' : tab;
     document.querySelectorAll('nav [data-tab], header [data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === enNav ? 'page' : 'false'));
     const h = new Date().getHours();
@@ -1771,13 +1789,13 @@
       <div class="campo-fondo"><span class="etq">🖼️ ${T.fondoFoto}</span><div class="fondo-prev" data-fondo-prev data-dis="${c && c.diseno || 'aurora'}"><b>${c ? esc(c.banco || c.nombre) : T.tuTarjeta}</b></div>
         <div class="dos"><button type="button" class="pildora" data-fondo-elegir>${T.elegirFoto}</button><button type="button" class="pildora" data-fondo-quitar ${c && c.fondo ? '' : 'hidden'}>${T.quitarFoto}</button></div>
         <p class="nota">${T.fondoFotoTxt}</p></div>
+        <fieldset class="chips"><legend>${T.disenoTarjeta}</legend><div class="dis-cc"><label class="chip" title="${T.sinDiseno}"><input type="radio" name="diseno" value="" ${c && c.diseno ? '' : tipo === 'credito' ? '' : 'checked'}><span class="cc-mini sin-dis" aria-label="${T.sinDiseno}">∅</span></label>${L.DISENOS_CC.map((d, i) => `<label class="chip" title="${T.disenosCC[i]}"><input type="radio" name="diseno" value="${d}" ${(c && c.diseno ? c.diseno === d : tipo === 'credito' && i === 0) ? 'checked' : ''}><span class="cc-mini" data-dis="${d}" aria-label="${T.disenosCC[i]}"></span></label>`).join('')}</div></fieldset>
       <div data-cc ${tipo === 'credito' ? '' : 'hidden'}>
         <div class="dos">
           <label class="campo">${T.ultimos4}<input name="ultimos4" inputmode="numeric" maxlength="4" autocomplete="off" value="${c ? esc(c.ultimos4 || '') : ''}" placeholder="1234"></label>
           <label class="campo">${T.vence}<input name="vence" inputmode="numeric" maxlength="5" autocomplete="off" value="${c ? esc(c.vence || '') : ''}" placeholder="MM/AA"></label>
         </div>
         <p class="nota">🔒 ${T.ccSeguro}</p>
-        <fieldset class="chips"><legend>${T.disenoTarjeta}</legend><div class="dis-cc">${L.DISENOS_CC.map((d, i) => `<label class="chip" title="${T.disenosCC[i]}"><input type="radio" name="diseno" value="${d}" ${(c && c.diseno ? c.diseno === d : i === 0) ? 'checked' : ''}><span class="cc-mini" data-dis="${d}" aria-label="${T.disenosCC[i]}"></span></label>`).join('')}</div></fieldset>
         <label class="campo">${T.redTarjeta}<select name="red"><option value="">—</option>${L.REDES_CC.map((r, i) => `<option value="${r}" ${c && c.red === r ? 'selected' : ''}>${T.redesCC[i]}</option>`).join('')}</select></label>
         <div class="dos"><label class="campo">${T.limite}<input name="limite" inputmode="decimal" autocomplete="off" value="${c ? aInput(c.limite) : ''}" placeholder="0.00"></label>
           <label class="campo">${T.tasaTarjeta}<input name="tasaTc" inputmode="decimal" autocomplete="off" value="${c && c.tasa ? c.tasa : ''}" placeholder="60"></label></div>
@@ -1822,6 +1840,7 @@
         const pctTxt = String(fd.get('impuestoPct') || '').trim();
         extra.impuestoPct = pctTxt ? L.parseNum(pctTxt) : undefined;
         if (pctTxt && (!extra.impuestoPct || extra.impuestoPct >= 100)) return T.pctInvalido;
+        extra.diseno = fd.get('diseno') || undefined; // v42n: todas las cuentas pueden tener diseño
         if (tp === 'credito') {
           const u4 = String(fd.get('ultimos4') || '').trim(), v = String(fd.get('vence') || '').trim();
           if (u4 && !/^\d{4}$/.test(u4)) return T.ultimos4Mal;
@@ -1829,7 +1848,7 @@
           const lim = String(fd.get('limite') || '').trim() ? L.parseMonto(fd.get('limite')) : undefined;
           if (lim === null) return T.montoInvalido;
           const dia = k => { const n = Number(fd.get(k)); return n >= 1 && n <= 31 ? n : undefined; };
-          Object.assign(extra, { ultimos4: u4 || undefined, vence: v || undefined, limite: lim, diaCorte: dia('diaCorte'), diaPago: dia('diaPago'), diseno: fd.get('diseno') || undefined, red: fd.get('red') || undefined, tasa: L.parseNum(String(fd.get('tasaTc') || '').trim()) || undefined });
+          Object.assign(extra, { ultimos4: u4 || undefined, vence: v || undefined, limite: lim, diaCorte: dia('diaCorte'), diaPago: dia('diaPago'), red: fd.get('red') || undefined, tasa: L.parseNum(String(fd.get('tasaTc') || '').trim()) || undefined });
         }
         const t = ahora();
         const icono = tp === 'credito' ? '💳' : tp === 'inversion' ? '📈' : tp === 'ahorro' ? '🐷' : '💵';
@@ -2756,6 +2775,7 @@
     const v = document.querySelector('.visor'); if (v) { v.remove(); return true; }
     if (hoja().open) { if (snapActivo) borrarBorrador(); hoja().close(); return true; } // atrás en Anotar = cancelar
     if (bloqueada) return false;
+    if (volverPantalla()) return true;
     if (tab === 'cuentas') { tab = 'cartera'; pintar(); window.scrollTo(0, 0); return true; }
     if (tab === 'cartera' && filtroMovs.cuentaId) { filtroMovs.cuentaId = ''; pintar(); window.scrollTo(0, 0); return true; }
     if (tab !== 'inicio') { tab = 'inicio'; pintar(); window.scrollTo(0, 0); return true; }
@@ -2763,7 +2783,7 @@
   }
 
   // ---------- contexto para secciones.js ----------
-  const W = {
+  const W = { hojaCategoria: (...a) => hojaCategoria(...a),
     L, T, G, PL, PR, S, esc, ico, din, sim, aInput, aviso, guardar, pintar, abrirHoja, hoja, ayudaBtn, cuenta, cuentasVivas, cat, catNombre,
     opcionesCuentas, opcionesMonedas, segmento, fechaCorta, ahora, nuevoMov, bloqueImpuesto, conectarImpuesto, leerImpuesto,
     hojaPrestamo, hojaMov, P, get D() { return D; },
@@ -2869,6 +2889,8 @@
     programarAvisos();
     const Ap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
     if (Ap) Ap.addListener('backButton', () => { if (!atras()) Ap.minimizeApp(); });
+    // v42m: en la web (PWA), el gesto o botón «atrás» del teléfono también recorre el historial de la app
+    else window.addEventListener('popstate', () => { atras(); });
     if (!S.esApk() && navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
     if (!window.WALLET_PREVIEW && !window.Capacitor && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
       registrarSw();

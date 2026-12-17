@@ -418,7 +418,7 @@ window.Secciones = function (W) {
     const fm = abrirHoja(`<h2>${f ? T.editarFijo : T.nuevoFijo}</h2>
       <label class="campo">${T.nombre}<input name="nombre" maxlength="40" required value="${f ? esc(f.nombre) : ''}" placeholder="${T.fijoEj}"></label>
       <label class="campo monto-campo">${T.monto} (${sim(W.P())})<input name="monto" inputmode="decimal" autocomplete="off" value="${f ? aInput(f.monto) : ''}" placeholder="0.00"></label>
-      <label class="campo">${T.categoria}<select name="cat">${opcionesCats('gasto', f ? f.categoriaId : 'c-servicios')}</select></label>
+      <label class="campo">${T.categoria}<select name="cat">${opcionesCats('gasto', f ? f.categoriaId : 'c-servicios')}<option value="__nueva">＋ ${T.nuevaCatOSub}</option></select></label>
       ${(D().ajustes.hogar || {}).activo ? `<p class="campo-et">${T.quienPagaFijo}</p>${segmento('quien', [['yo', '🙋 ' + T.duenoYo], ['pareja', '💑 ' + nombrePareja()], ['ambos', '🤝 ' + T.losDos]], (f && f.quien) || 'yo')}` : ''}
       <label class="campo">${T.pagarDesde}<select name="cuenta"><option value="">—</option>${opcionesCuentas(f && f.cuentaId, { tipos: usoCuentas })}</select></label>
       <label class="interruptor"><span>🤖 ${T.autoFijo}</span><input type="checkbox" name="auto" ${f && f.auto ? 'checked' : ''}><i></i></label>
@@ -437,6 +437,11 @@ window.Secciones = function (W) {
         if (f) Object.assign(f, datos); else nuevo('fijos', datos);
         guardar(T.guardado);
       });
+    // v42j: crear una categoría o subcategoría desde aquí y volver al pago fijo con lo escrito
+    fm.cat.onchange = () => { if (fm.cat.value !== '__nueva') return;
+      const antes = { nombre: fm.nombre.value, monto: fm.monto.value };
+      W.hojaCategoria(null, 'gasto', { volver: nueva => { hojaFijo(f); const g = document.querySelector('#hoja form') || document.querySelector('#hoja');
+        if (g.nombre) g.nombre.value = antes.nombre; if (g.monto) g.monto.value = antes.monto; if (nueva && g.cat) g.cat.value = nueva; } }); };
     conectarRec(fm);
     const b = fm.querySelector('[data-borrar]'); if (b) b.onclick = () => { if (confirm(T.confirmarBorrar)) { f.borrado = true; f.editado = ahora(); W.hoja().close(); guardar(T.borrado); } };
   }
